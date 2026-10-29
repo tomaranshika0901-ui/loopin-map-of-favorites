@@ -1,0 +1,101 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { CheckCircle2, List, LocateFixed, Map as MapIcon, MapPin, Search, ChevronRight } from "lucide-react";
+import { useState } from "react";
+import { Img, ItemCard, PriceTag, Rating, Shell, WishButton } from "@/components/loopin";
+import { Button } from "@/components/ui/button";
+import { CATEGORIES, unavailableFor, useStore, type Category } from "@/lib/store";
+import { todayISO } from "@/lib/logic";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/map")({
+  head: () => ({
+    meta: [
+      { title: "Live map — Loopin" },
+      { name: "description", content: "Find items to borrow on a map of your neighbourhood." },
+      { property: "og:title", content: "Live map — Loopin" },
+      { property: "og:description", content: "Find items to borrow on a map of your neighbourhood." },
+    ],
+  }),
+  component: MapPage,
+});
+
+const RADII = [0.5, 1, 3, 5];
+
+function MapPage() {
+  const s = useStore();
+  const [sel, setSel] = useState<string | null>("canon");
+  const [radius, setRadius] = useState(3);
+  const [cat, setCat] = useState<Category | "All">("All");
+  const [freeOnly, setFreeOnly] = useState(false);
+  const [availToday, setAvailToday] = useState(false);
+  const [q, setQ] = useState("");
+  const [view, setView] = useState<"map" | "list">("map");
+  const t = todayISO();
+  const items = s.items.filter((i) => !i.paused && i.ownerId !== "me" && i.distance <= radius && (cat === "All" || i.category === cat) && (!freeOnly || i.price === 0)
+    && (!availToday || !unavailableFor(s, i.id).has(t)) && (!q || i.title.toLowerCase().includes(q.toLowerCase())));
+  const item = items.find((i) => i.id === sel);
+  const ring = (radius / 5) * 90;
+
+  return (
+    <Shell>
+      <div className="sticky top-0 z-20 space-y-2 bg-background/95 px-4 pb-2 pt-4 backdrop-blur">
+        <div className="flex gap-2">
+          <div className="flex flex-1 items-center gap-2 rounded-full border bg-card px-4 shadow-card"><Search className="size-5 text-muted-foreground" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search in this area" className="w-full bg-transparent py-3 text-sm outline-none" /></div>
+          <button onClick={() => setView(view === "map" ? "list" : "map")} className="grid size-12 place-items-center rounded-full border bg-card shadow-card" aria-label="Toggle view">{view === "map" ? <List className="size-5" /> : <MapIcon className="size-5" />}</button>
+        </div>
+        <div className="no-scrollbar flex gap-2 overflow-x-auto">
+          {RADII.map((r) => <Chip key={r} on={radius === r} onClick={() => setRadius(r)}>{r < 1 ? "500 m" : `${r} km`}</Chip>)}
+          <Chip on={freeOnly} onClick={() => setFreeOnly(!freeOnly)}>Free only</Chip>
+          <Chip on={availToday} onClick={() => setAvailToday(!availToday)}>Available today</Chip>
+          <select value={cat} onChange={(e) => setCat(e.target.value as Category | "All")} className="rounded-full border bg-card px-3 text-xs font-medium"><option>All</option>{CATEGORIES.map((c) => <option key={c}>{c}</option>)}</select>
+        </div>
+      </div>
+
+      {view === "map" ? (
+        <div className="relative mx-4 h-[460px] overflow-hidden rounded-3xl border map-grid">
+          <div className="absolute left-[8%] top-[60%] h-24 w-32 rounded-3xl bg-map-park" />
+          <div className="absolute right-[10%] top-[8%] h-20 w-28 rounded-3xl bg-map-park" />
+          <span className="absolute left-[30%] top-[38%] text-xs font-medium text-muted-foreground">Green Park</span>
+          <span className="absolute left-[58%] top-[56%] text-xs font-medium text-muted-foreground">Hauz Khas</span>
+          <span className="absolute left-[66%] top-[88%] text-xs font-medium text-muted-foreground">Saket</span>
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/10 ring-1 ring-primary/30 transition-all" style={{ width: `${ring}%`, aspectRatio: "1" }} />
+          <div className="absolute left-1/2 top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-chart-5 ring-4 ring-card" />
+          {items.map((i) => (
+            <button key={i.id} onClick={() => setSel(i.id)} className="absolute -translate-x-1/2 -translate-y-full transition" style={{ left: `${i.x}%`, top: `${i.y}%` }} aria-label={i.title}>
+              <span className={cn("block size-14 overflow-hidden rounded-full border-4 bg-card shadow-card", sel === i.id ? "scale-110 border-primary" : i.price === 0 ? "border-success" : "border-star")}><Img src={i.image} alt="" className="size-full" /></span>
+              <span className={cn("mx-auto -mt-1 block size-3 rotate-45", sel === i.id ? "bg-primary" : i.price === 0 ? "bg-success" : "bg-star")} />
+            </button>
+          ))}
+          <button onClick={() => setSel(null)} className="absolute bottom-4 right-4 grid size-11 place-items-center rounded-full bg-card shadow-card" aria-label="My location"><LocateFixed className="size-5" /></button>
+          {items.length === 0 && <div className="absolute inset-x-6 top-1/3 rounded-2xl bg-card p-4 text-center text-sm shadow-card">No items in this area. Try a larger radius or <Link to="/post-request" className="font-semibold text-primary">post a request</Link>.</div>}
+        </div>
+      ) : (
+        <div className="grid grid-cols-2 gap-3 px-4">{items.map((i) => <ItemCard key={i.id} item={i} wide />)}</div>
+      )}
+
+      {view === "map" && item && (
+        <div className="mx-4 mt-3 rounded-3xl border bg-card p-4 shadow-card">
+          <Link to="/item/$id" params={{ id: item.id }} className="flex gap-3">
+            <div className="relative"><Img src={item.image} alt={item.title} className="size-24 rounded-2xl" /><WishButton id={item.id} className="absolute right-1 top-1 size-7" /></div>
+            <div className="flex-1 space-y-1">
+              <p className="font-bold">{item.title}</p><PriceTag price={item.price} />
+              <div><Rating value={item.rating} count={item.reviews} /></div>
+              <p className="flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="size-3.5" />{item.distance} km · {item.area}</p>
+              {!unavailableFor(s, item.id).has(t) && <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2 py-0.5 text-xs font-medium text-success"><CheckCircle2 className="size-3.5" />Available today</span>}
+            </div>
+            <ChevronRight className="size-5 self-center text-muted-foreground" />
+          </Link>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <Button asChild variant="outline" size="lg"><Link to="/item/$id" params={{ id: item.id }}>View details</Link></Button>
+            <Button asChild size="lg"><Link to="/book/$id" params={{ id: item.id }}>Check availability</Link></Button>
+          </div>
+          <p className="mt-2 text-center text-[11px] text-muted-foreground">Approximate location shown. Exact pickup point is shared after the owner approves.</p>
+        </div>
+      )}
+    </Shell>
+  );
+}
+
+function Chip({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
+  return <button onClick={onClick} className={cn("shrink-0 rounded-full border bg-card px-3 py-1.5 text-xs font-medium", on && "border-primary bg-primary text-primary-foreground")}>{children}</button>;
+}
