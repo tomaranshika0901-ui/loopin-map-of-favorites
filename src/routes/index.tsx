@@ -52,15 +52,15 @@ function Explore() {
       </header>
 
       <div className="flex gap-2 px-4 pt-4">
-        <div className="flex flex-1 items-center gap-2 rounded-full border bg-card px-4 shadow-card">
+        <div className="glass flex flex-1 items-center gap-2 rounded-full border px-4">
           <Search className="size-5 text-muted-foreground" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="What do you need today?" className="w-full bg-transparent py-3 text-sm outline-none" />
         </div>
-        <button onClick={() => setShowFilters((v) => !v)} className={cn("grid size-12 place-items-center rounded-full border bg-card shadow-card", showFilters && "bg-primary text-primary-foreground")} aria-label="Filters"><SlidersHorizontal className="size-5" /></button>
+        <button onClick={() => setShowFilters((v) => !v)} className={cn("glass grid size-12 place-items-center rounded-full border", showFilters && "bg-primary text-primary-foreground")} aria-label="Filters"><SlidersHorizontal className="size-5" /></button>
       </div>
 
       {showFilters && (
-        <div className="mx-4 mt-3 space-y-3 rounded-2xl border bg-card p-4">
+        <div className="glass mx-4 mt-3 space-y-3 rounded-2xl border p-4">
           <div className="flex gap-2">{(["Any", "Free", "Paid"] as const).map((p) => <button key={p} onClick={() => setPrice(p)} className={cn("rounded-full border px-3 py-1.5 text-xs font-medium", price === p && "border-primary bg-primary text-primary-foreground")}>{p}</button>)}</div>
           <div><p className="text-xs font-medium">Within {maxKm} km</p><input type="range" min={0.5} max={5} step={0.5} value={maxKm} onChange={(e) => setMaxKm(+e.target.value)} className="w-full accent-primary" /></div>
         </div>
@@ -71,7 +71,7 @@ function Explore() {
           const Icon = CAT_ICON[c];
           return (
             <button key={c} onClick={() => setCat(c)} className="flex flex-col items-center gap-1.5">
-              <span className={cn("grid size-14 place-items-center rounded-full bg-secondary text-primary transition", cat === c && "bg-primary text-primary-foreground")}><Icon className="size-6" /></span>
+              <span className={cn("glass grid size-14 place-items-center rounded-full border text-primary transition", cat === c && "bg-primary text-primary-foreground")}><Icon className="size-6" /></span>
               <span className="text-xs font-medium">{c}</span>
             </button>
           );
@@ -88,7 +88,7 @@ function Explore() {
         </Section>
       ) : (
         <>
-          <div className="mx-4 mt-6 flex items-center gap-3 rounded-3xl bg-secondary p-5">
+          <div className="glass mx-4 mt-6 flex items-center gap-3 rounded-3xl border p-5">
             <div className="flex-1">
               <p className="text-xl font-bold">Looking for something?</p>
               <p className="mt-1 text-sm text-muted-foreground">Post a request and let nearby people offer their items.</p>
@@ -110,7 +110,7 @@ function Explore() {
           <Section title="Weekend collections">
             <div className="grid grid-cols-2 gap-3">
               {([["Movie night", "Electronics"], ["Weekend camping", "Outdoor"], ["Home DIY", "Tools"], ["House party", "Events"]] as const).map(([t, c]) => (
-                <button key={t} onClick={() => setCat(c)} className="rounded-2xl border bg-card p-4 text-left shadow-card"><p className="font-semibold">{t}</p><p className="text-xs text-muted-foreground">{s.items.filter((i) => i.category === c).length} items</p></button>
+                <button key={t} onClick={() => setCat(c)} className="glass rounded-2xl border p-4 text-left"><p className="font-semibold">{t}</p><p className="text-xs text-muted-foreground">{s.items.filter((i) => i.category === c).length} items</p></button>
               ))}
             </div>
           </Section>
