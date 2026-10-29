@@ -44,7 +44,7 @@ function ListItem() {
         {step === 0 && (
           <>
             <p className="text-lg font-bold">What are you sharing?</p>
-            <label className="grid aspect-video cursor-pointer place-items-center overflow-hidden rounded-2xl border-2 border-dashed bg-card text-sm text-muted-foreground">
+            <label className="grid aspect-video cursor-pointer place-items-center overflow-hidden rounded-2xl border-2 border-dashed glass text-sm text-muted-foreground">
               {f.image ? <img src={f.image} alt="" className="size-full object-cover" /> : "Tap to add a photo"}
               <input type="file" accept="image/*" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
             </label>

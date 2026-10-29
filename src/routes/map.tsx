@@ -40,7 +40,7 @@ function MapPage() {
     <Shell>
       <div className="sticky top-0 z-20 space-y-2 bg-background/95 px-4 pb-2 pt-4 backdrop-blur">
         <div className="flex gap-2">
-          <div className="flex flex-1 items-center gap-2 rounded-full border glass px-4 shadow-card"><Search className="size-5 text-muted-foreground" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search in this area" className="w-full bg-transparent py-3 text-sm outline-none" /></div>
+          <div className="flex flex-1 items-center gap-2 rounded-full border glass px-4"><Search className="size-5 text-muted-foreground" /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search in this area" className="w-full bg-transparent py-3 text-sm outline-none" /></div>
           <button onClick={() => setView(view === "map" ? "list" : "map")} className="grid size-12 place-items-center rounded-full border glass" aria-label="Toggle view">{view === "map" ? <List className="size-5" /> : <MapIcon className="size-5" />}</button>
         </div>
         <div className="no-scrollbar flex gap-2 overflow-x-auto">
@@ -62,7 +62,7 @@ function MapPage() {
           <div className="absolute left-1/2 top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-chart-5 ring-4 ring-card" />
           {items.map((i) => (
             <button key={i.id} onClick={() => setSel(i.id)} className="absolute -translate-x-1/2 -translate-y-full transition" style={{ left: `${i.x}%`, top: `${i.y}%` }} aria-label={i.title}>
-              <span className={cn("block size-14 overflow-hidden rounded-full border-4 glass", sel === i.id ? "scale-110 border-primary" : i.price === 0 ? "border-success" : "border-star")}><Img src={i.image} alt="" className="size-full" /></span>
+              <span className={cn("block size-14 overflow-hidden rounded-full border-4 bg-card", sel === i.id ? "scale-110 border-primary" : i.price === 0 ? "border-success" : "border-star")}><Img src={i.image} alt="" className="size-full" /></span>
               <span className={cn("mx-auto -mt-1 block size-3 rotate-45", sel === i.id ? "bg-primary" : i.price === 0 ? "bg-success" : "bg-star")} />
             </button>
           ))}
@@ -74,7 +74,7 @@ function MapPage() {
       )}
 
       {view === "map" && item && (
-        <div className="mx-4 mt-3 rounded-3xl border glass p-4 shadow-card">
+        <div className="mx-4 mt-3 rounded-3xl border glass p-4">
           <Link to="/item/$id" params={{ id: item.id }} className="flex gap-3">
             <div className="relative"><Img src={item.image} alt={item.title} className="size-24 rounded-2xl" /><WishButton id={item.id} className="absolute right-1 top-1 size-7" /></div>
             <div className="flex-1 space-y-1">
