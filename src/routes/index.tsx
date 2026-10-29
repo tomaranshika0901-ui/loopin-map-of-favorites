@@ -18,7 +18,7 @@ export const Route = createFileRoute("/")({
   component: Explore,
 });
 
-export const CAT_ICON: Record<Category | "All", typeof Wrench> = { All: LayoutGrid, Tools: Wrench, Electronics: Laptop, Outdoor: Tent, Home: Sofa, Travel: Luggage, Sports: Volleyball, Hobbies: Palette, Events: PartyPopper };
+const CAT_ICON: Record<Category | "All", typeof Wrench> = { All: LayoutGrid, Tools: Wrench, Electronics: Laptop, Outdoor: Tent, Home: Sofa, Travel: Luggage, Sports: Volleyball, Hobbies: Palette, Events: PartyPopper };
 
 function Explore() {
   const s = useStore();
@@ -29,7 +29,7 @@ function Explore() {
   const [maxKm, setMaxKm] = useState(5);
   const me = USERS.me;
 
-  const results = useMemo(() => s.items.filter((i) => !i.paused && i.ownerId !== "me" || (i.ownerId === "me" && !i.paused))
+  const results = useMemo(() => s.items.filter((i) => !i.paused)
     .filter((i) => cat === "All" || i.category === cat)
     .filter((i) => price === "Any" || (price === "Free" ? i.price === 0 : i.price > 0))
     .filter((i) => i.distance <= maxKm)
