@@ -163,7 +163,7 @@ export const actions = {
     const item = getI(b.itemId);
     if (accept) {
       const clash = state.bookings.some((o) => o.id !== bid && o.itemId === b.itemId && (RESERVING as readonly string[]).includes(o.status) && rangesOverlap(b.start, b.end, o.start, o.end))
-        || b.start !== b.end && rangeDates(b.start, b.end).some((d) => item.blocked.includes(d));
+        || rangeDates(b.start, b.end).some((d) => item.blocked.includes(d));
       if (clash) return { error: "These dates now overlap another booking or blocked dates." };
       patchB(bid, { status: "confirmed", meetPoint: b.meetPoint ?? `${item.area} Metro Station, Gate 1` });
       notify(`Booking confirmed: ${item.title}`, `/booking/${bid}`);
