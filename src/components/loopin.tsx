@@ -24,19 +24,19 @@ function BottomNav() {
   return (
     <>
       {open && (
-        <div className="fixed inset-0 z-40 bg-foreground/30" onClick={() => setOpen(false)}>
-          <div className="absolute bottom-28 left-1/2 w-[min(92vw,26rem)] -translate-x-1/2 space-y-2 rounded-3xl bg-card p-4 shadow-float" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed inset-0 z-40 bg-foreground/30 backdrop-blur-sm" onClick={() => setOpen(false)}>
+          <div className="glass absolute bottom-28 left-1/2 w-[min(92vw,26rem)] -translate-x-1/2 space-y-2 rounded-3xl border p-4" onClick={(e) => e.stopPropagation()}>
             <p className="px-1 pb-1 text-sm font-semibold">What would you like to do?</p>
-            <Link to="/list-item" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-2xl bg-secondary p-4">
+            <Link to="/list-item" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-2xl bg-secondary/90 p-4">
               <PackageOpen className="size-6 text-primary" /><div><p className="font-semibold">List an Item</p><p className="text-xs text-muted-foreground">Lend or rent something you own</p></div>
             </Link>
-            <Link to="/post-request" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-2xl border p-4">
+            <Link to="/post-request" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-2xl border bg-white/40 p-4">
               <MessageCircle className="size-6 text-primary" /><div><p className="font-semibold">Post What You Need</p><p className="text-xs text-muted-foreground">Let neighbours offer their items</p></div>
             </Link>
           </div>
         </div>
       )}
-      <nav className="fixed bottom-0 left-1/2 z-30 flex w-full max-w-md -translate-x-1/2 items-end border-t bg-card/70 px-2 pb-4 pt-1 backdrop-blur-xl">
+      <nav className="glass fixed bottom-0 left-1/2 z-30 flex w-full max-w-md -translate-x-1/2 items-end border-t px-2 pb-4 pt-1">
         <Link to="/" className={tab} activeProps={active} activeOptions={{ exact: true }}><Compass className="size-6" />Explore</Link>
         <Link to="/map" className={tab} activeProps={active}><MapPin className="size-6" />Map</Link>
         <button onClick={() => setOpen(true)} className={cn(tab, "-mt-6")} aria-label="Create">
@@ -52,7 +52,7 @@ function BottomNav() {
 export function TopBar({ title, right }: { title: string; right?: ReactNode }) {
   const router = useRouter();
   return (
-    <header className="sticky top-0 z-20 flex items-center gap-2 bg-background/70 px-4 py-3 backdrop-blur-xl">
+    <header className="glass sticky top-0 z-20 flex items-center gap-2 border-b px-4 py-3">
       <button onClick={() => router.history.back()} className="grid size-9 place-items-center rounded-full hover:bg-muted" aria-label="Back"><ChevronLeft className="size-5" /></button>
       <h1 className="flex-1 truncate text-lg font-bold">{title}</h1>
       {right}
