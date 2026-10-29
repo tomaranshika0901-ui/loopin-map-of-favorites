@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { BadgeCheck, CalendarDays, Info, MapPin, MessageSquare, Pause, Play, ShieldCheck, Package } from "lucide-react";
 import { useEffect } from "react";
 import { toast } from "sonner";
@@ -26,7 +26,7 @@ function ItemPage() {
   const s = useStore();
   const item = s.items.find((i) => i.id === id);
   useEffect(() => { if (item) actions.viewItem(item.id); }, [item?.id]);
-  if (!item) throw notFound();
+  if (!item) return <Shell><TopBar title="Item not found" /><p className="p-6 text-muted-foreground">This listing no longer exists.</p></Shell>;
   const owner = USERS[item.ownerId];
   const mine = item.ownerId === "me";
   const unav = unavailableFor(s, item.id);

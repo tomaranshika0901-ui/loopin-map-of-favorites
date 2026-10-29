@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MapRouteImport } from './routes/map'
 import { Route as BookIdRouteImport } from './routes/book.$id'
+import { Route as BookingIdRouteImport } from './routes/booking.$id'
 import { Route as ItemIdRouteImport } from './routes/item.$id'
 
 const IndexRoute = IndexRouteImport.update({
@@ -29,6 +30,11 @@ const BookIdRoute = BookIdRouteImport.update({
   path: '/book/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BookingIdRoute = BookingIdRouteImport.update({
+  id: '/booking/$id',
+  path: '/booking/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ItemIdRoute = ItemIdRouteImport.update({
   id: '/item/$id',
   path: '/item/$id',
@@ -39,12 +45,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/map': typeof MapRoute
   '/book/$id': typeof BookIdRoute
+  '/booking/$id': typeof BookingIdRoute
   '/item/$id': typeof ItemIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/map': typeof MapRoute
   '/book/$id': typeof BookIdRoute
+  '/booking/$id': typeof BookingIdRoute
   '/item/$id': typeof ItemIdRoute
 }
 export interface FileRoutesById {
@@ -52,20 +60,22 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/map': typeof MapRoute
   '/book/$id': typeof BookIdRoute
+  '/booking/$id': typeof BookingIdRoute
   '/item/$id': typeof ItemIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/map' | '/book/$id' | '/item/$id'
+  fullPaths: '/' | '/map' | '/book/$id' | '/booking/$id' | '/item/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/map' | '/book/$id' | '/item/$id'
-  id: '__root__' | '/' | '/map' | '/book/$id' | '/item/$id'
+  to: '/' | '/map' | '/book/$id' | '/booking/$id' | '/item/$id'
+  id: '__root__' | '/' | '/map' | '/book/$id' | '/booking/$id' | '/item/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   MapRoute: typeof MapRoute
   BookIdRoute: typeof BookIdRoute
+  BookingIdRoute: typeof BookingIdRoute
   ItemIdRoute: typeof ItemIdRoute
 }
 
@@ -92,6 +102,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BookIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/booking/$id': {
+      id: '/booking/$id'
+      path: '/booking/$id'
+      fullPath: '/booking/$id'
+      preLoaderRoute: typeof BookingIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/item/$id': {
       id: '/item/$id'
       path: '/item/$id'
@@ -106,6 +123,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   MapRoute: MapRoute,
   BookIdRoute: BookIdRoute,
+  BookingIdRoute: BookingIdRoute,
   ItemIdRoute: ItemIdRoute,
 }
 export const routeTree = rootRouteImport
