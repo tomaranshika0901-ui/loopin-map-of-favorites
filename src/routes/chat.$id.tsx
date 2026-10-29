@@ -41,7 +41,7 @@ function Chat() {
   return (
     <Shell nav={false}>
       <TopBar title={other.name} />
-      <Link to="/booking/$id" params={{ id }} className="mx-4 flex items-center gap-3 rounded-2xl border bg-card p-3">
+      <Link to="/booking/$id" params={{ id }} className="mx-4 flex items-center gap-3 rounded-2xl border glass p-3">
         <Img src={item.image} alt="" className="size-12 rounded-xl" />
         <div className="flex-1"><p className="text-sm font-semibold">{item.title}</p><p className="text-xs text-muted-foreground">{fmtShort(b.start)} – {fmtShort(b.end)}</p></div>
         <StatusBadge status={b.status} />
@@ -49,7 +49,7 @@ function Chat() {
       <div className="min-h-[50vh] space-y-2 p-4">
         {msgs.length === 0 && <p className="text-center text-sm text-muted-foreground">Say hi and agree on a handover spot.</p>}
         {msgs.map((m) => (
-          <div key={m.id} className={cn("max-w-[80%] rounded-2xl px-3.5 py-2.5 text-sm", m.from === "me" ? "ml-auto bg-secondary" : "border bg-card")}>
+          <div key={m.id} className={cn("max-w-[80%] rounded-2xl px-3.5 py-2.5 text-sm", m.from === "me" ? "ml-auto bg-secondary" : "border glass")}>
             {m.text}<p className="mt-1 text-right text-[10px] text-muted-foreground">{new Date(m.at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</p>
           </div>
         ))}

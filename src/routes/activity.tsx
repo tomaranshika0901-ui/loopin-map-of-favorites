@@ -48,7 +48,7 @@ function Activity() {
             {lending.map((b) => <BookingRow key={b.id} b={b} />)}
             <div className="flex items-center justify-between pt-2"><p className="text-sm font-semibold">My listings</p><Link to="/list-item" className="text-sm font-semibold text-primary">+ New</Link></div>
             {s.items.filter((i) => i.ownerId === "me").map((i) => (
-              <Link key={i.id} to="/item/$id" params={{ id: i.id }} className="flex items-center gap-3 rounded-2xl border bg-card p-3">
+              <Link key={i.id} to="/item/$id" params={{ id: i.id }} className="flex items-center gap-3 rounded-2xl border glass p-3">
                 <Img src={i.image} alt="" className="size-14 rounded-xl" />
                 <div className="flex-1"><p className="font-semibold">{i.title}</p><p className="text-xs text-muted-foreground">{i.paused ? "Paused" : "Live"} · {i.blocked.length} blocked days</p></div>
                 <span className="text-xs font-semibold text-primary">Manage</span>
@@ -59,7 +59,7 @@ function Activity() {
         {tab === "Looking for" && (
           <>
             {myReqs.map((r) => (
-              <Link key={r.id} to="/requests/$id" params={{ id: r.id }} className="block rounded-2xl border bg-card p-4">
+              <Link key={r.id} to="/requests/$id" params={{ id: r.id }} className="block rounded-2xl border glass p-4">
                 <div className="flex justify-between"><p className="font-semibold">{r.title}</p><span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium capitalize">{r.status === "offers" ? `${r.offers.length} offer(s)` : r.status}</span></div>
                 <p className="text-xs text-muted-foreground">{r.category} · within {r.maxKm} km</p>
               </Link>
