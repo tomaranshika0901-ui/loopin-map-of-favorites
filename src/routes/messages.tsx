@@ -16,7 +16,7 @@ export const Route = createFileRoute("/messages")({
 
 function Messages() {
   const s = useStore();
-  const threads = s.bookings.filter((b) => s.threads[b.id]).map((b) => ({ b, item: s.items.find((i) => i.id === b.itemId)!, last: s.threads[b.id].at(-1) }));
+  const threads = s.bookings.filter((b) => s.threads[b.id]).map((b) => ({ b, item: s.items.find((i) => i.id === b.itemId)!, last: s.threads[b.id]?.at(-1) }));
   return (
     <Shell>
       <TopBar title="Messages" />
