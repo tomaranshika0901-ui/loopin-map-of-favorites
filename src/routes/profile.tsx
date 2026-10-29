@@ -41,7 +41,7 @@ function Profile() {
         {saved.length ? <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4">{saved.map((i) => <ItemCard key={i.id} item={i} />)}</div> : <Empty title="No saved items" text="Tap the heart on any item to save it." />}
       </Section>
       <Section title="Settings & privacy">
-        <div className="divide-y rounded-2xl border bg-card">
+        <div className="divide-y rounded-2xl border glass">
           <Toggle icon={Heart} label="Nearby availability alerts" on={alerts} set={setAlerts} />
           <Toggle icon={Lock} label="Hide my exact distance" on={hideDist} set={setHideDist} />
           <RowLink icon={ShieldCheck} label="Help & safety centre" onClick={() => toast("Meet in public, check items before collecting, and report issues from any booking.")} />

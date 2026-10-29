@@ -57,7 +57,7 @@ function ItemPage() {
             {incoming.length ? incoming.map((b) => <BookingRow key={b.id} b={b} />) : <p className="text-sm text-muted-foreground">No active requests.</p>}
           </div>
         ) : (
-          <div className="flex items-center gap-3 rounded-2xl border bg-card p-3">
+          <div className="glass flex items-center gap-3 rounded-2xl border p-3">
             <img src={owner.avatar} alt="" className="size-12 rounded-full" />
             <div className="flex-1"><p className="flex items-center gap-1 font-semibold">{owner.name}{owner.verified && <BadgeCheck className="size-4 text-primary" />}</p><Rating value={owner.rating} count={owner.reviews} /></div>
             <Button variant="outline" size="sm" onClick={() => toast("Messaging opens once you send a request.")}><MessageSquare /> Chat</Button>
@@ -79,7 +79,7 @@ function ItemPage() {
         )}
       </div>
       {!mine && (
-        <div className="sticky bottom-0 flex items-center gap-3 border-t bg-card p-4">
+        <div className="glass sticky bottom-0 flex items-center gap-3 border-t p-4">
           <div className="flex-1"><p className="text-lg font-bold">{item.price ? `${inr(item.price)}` : "Free"}<span className="text-sm font-normal text-muted-foreground">{item.price ? " / day" : " to borrow"}</span></p><p className="text-xs text-muted-foreground">+ {inr(item.deposit)} deposit</p></div>
           <Button asChild size="lg" disabled={item.paused}><Link to="/book/$id" params={{ id: item.id }}><CalendarDays /> Check Availability</Link></Button>
         </div>
@@ -90,5 +90,5 @@ function ItemPage() {
 
 const InfoTile = ({ label, value }: { label: string; value: string }) => <div className="rounded-2xl bg-secondary p-3"><p className="text-xs text-secondary-foreground">{label}</p><p className="font-bold">{value}</p></div>;
 function Block({ icon: Icon, title, children }: { icon: typeof MapPin; title: string; children: React.ReactNode }) {
-  return <div className="rounded-2xl border bg-card p-4"><p className="mb-2 flex items-center gap-2 font-semibold"><Icon className="size-4 text-primary" />{title}</p><ul className="space-y-1 text-sm text-muted-foreground">{children}</ul></div>;
+  return <div className="glass rounded-2xl border p-4"><p className="mb-2 flex items-center gap-2 font-semibold"><Icon className="size-4 text-primary" />{title}</p><ul className="space-y-1 text-sm text-muted-foreground">{children}</ul></div>;
 }

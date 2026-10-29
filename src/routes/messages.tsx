@@ -25,7 +25,7 @@ function Messages() {
         {threads.map(({ b, item, last }) => {
           const other = userOf(item.ownerId === "me" ? b.borrowerId : item.ownerId);
           return (
-            <Link key={b.id} to="/chat/$id" params={{ id: b.id }} className="flex items-center gap-3 rounded-2xl border bg-card p-3">
+            <Link key={b.id} to="/chat/$id" params={{ id: b.id }} className="glass flex items-center gap-3 rounded-2xl border p-3">
               <div className="relative"><img src={other.avatar} alt="" className="size-12 rounded-full" /><Img src={item.image} alt="" className="absolute -bottom-1 -right-1 size-6 rounded-md border-2 border-card" /></div>
               <div className="min-w-0 flex-1"><p className="font-semibold">{other.name} · <span className="font-normal text-muted-foreground">{item.title}</span></p><p className="truncate text-sm text-muted-foreground">{last ? last.text : "No messages yet"}</p></div>
               {last && last.from !== "me" && <span className="size-2.5 rounded-full bg-primary" />}

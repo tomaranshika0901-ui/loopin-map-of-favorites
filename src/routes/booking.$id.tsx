@@ -40,7 +40,7 @@ function BookingPage() {
         {b.status === "confirmed" && !asOwner && (
           <div className="rounded-3xl bg-secondary p-5 text-center"><CheckCircle2 className="mx-auto size-12 text-primary" /><p className="mt-2 text-xl font-bold">Booking confirmed!</p><p className="text-sm text-muted-foreground">{other.name} accepted your request.</p></div>
         )}
-        <Link to="/item/$id" params={{ id: item.id }} className="flex gap-3 rounded-2xl border bg-card p-3">
+        <Link to="/item/$id" params={{ id: item.id }} className="flex gap-3 rounded-2xl border glass p-3">
           <Img src={item.image} alt="" className="size-20 rounded-xl" />
           <div className="space-y-1"><p className="font-bold">{item.title}</p><p className="text-sm">{item.price ? `${inr(item.price)} / day` : "Free borrow"}</p><StatusBadge status={b.status} /></div>
         </Link>
@@ -49,14 +49,14 @@ function BookingPage() {
           <div className="flex items-center gap-1">{STEPS.map((st, i) => <div key={st} className={cn("h-1.5 flex-1 rounded-full", i <= stepIdx ? "bg-primary" : "bg-border")} />)}</div>
         )}
 
-        <div className="divide-y rounded-2xl border bg-card text-sm">
+        <div className="divide-y rounded-2xl border glass text-sm">
           <Line icon={CalendarDays} l="Dates" r={`${fmtDate(b.start)} → ${fmtDate(b.end)} (${Math.max(1, daysBetween(b.start, b.end))} days)`} />
           <Line icon={Clock} l="Pickup / return" r={`${b.pickupTime} / ${b.returnTime}`} />
           <Line icon={MapPin} l="Handover" r={["confirmed", "in_use"].includes(b.status) ? b.meetPoint ?? "Agree in chat" : `${item.area} (exact spot shared after approval)`} />
           <Line icon={ShieldCheck} l="Total" r={`${inr(b.total)} incl. ${inr(item.deposit)} deposit`} />
         </div>
 
-        <div className="flex items-center gap-3 rounded-2xl border bg-card p-3">
+        <div className="flex items-center gap-3 rounded-2xl border glass p-3">
           <img src={other.avatar} alt="" className="size-11 rounded-full" />
           <div className="flex-1"><p className="font-semibold">{other.name}</p><p className="text-xs text-muted-foreground">{asOwner ? "Borrower" : "Owner"} · ★ {other.rating}{!other.verified && " · Not verified"}</p></div>
           <Button asChild variant="outline" size="sm"><Link to="/chat/$id" params={{ id: b.id }}><MessageSquare /> Message</Link></Button>
@@ -114,7 +114,7 @@ function Collect({ bid, code, ownerName, accessories, meet, asOwner }: { bid: st
   const [entered, setEntered] = useState("");
   const all = done.length === checks.length;
   return (
-    <div className="space-y-3 rounded-2xl border bg-card p-4">
+    <div className="space-y-3 rounded-2xl border glass p-4">
       <p className="font-bold">Pickup & collection</p>
       <a href={`https://www.google.com/maps/search/${encodeURIComponent((meet ?? "") + " New Delhi")}`} target="_blank" rel="noreferrer" className="flex items-center gap-2 rounded-xl bg-secondary p-3 text-sm font-medium"><Navigation className="size-4 text-primary" />{meet} · Directions ↗</a>
       {asOwner ? (
@@ -149,14 +149,14 @@ function Active({ b, asOwner }: { b: { id: string; end: string; returnTime: stri
         <div className="rounded-2xl bg-warning-soft p-4 text-sm"><p className="font-semibold text-warning">Extension to {fmtDate(b.extension.end)} pending</p>
           <div className="mt-2 flex gap-2"><Button size="sm" onClick={() => { const r = actions.decideExtension(b.id, true); r.error ? toast.error(r.error) : toast.success("Extension approved"); }}>{asOwner ? "Approve" : "Demo: owner approves"}</Button><Button size="sm" variant="outline" onClick={() => actions.decideExtension(b.id, false)}>Decline</Button></div></div>
       ) : !asOwner && (
-        <div className="flex items-center gap-2 rounded-2xl border bg-card p-3 text-sm">
+        <div className="flex items-center gap-2 rounded-2xl border glass p-3 text-sm">
           <span className="flex-1">Need it longer?</span>
           <select value={extDays} onChange={(e) => setExtDays(+e.target.value)} className="rounded-lg border px-2 py-1">{[1, 2, 3, 5, 7].map((n) => <option key={n} value={n}>+{n} day</option>)}</select>
           <Button size="sm" onClick={() => { const r = actions.requestExtension(b.id, addDays(b.end, extDays)); r.error ? toast.error(r.error) : toast.success("Extension requested"); }}>Request</Button>
         </div>
       )}
       {b.extension && b.extension.status !== "pending" && <p className="text-xs text-muted-foreground">Last extension request: {b.extension.status}.</p>}
-      <div className="space-y-2 rounded-2xl border bg-card p-4">
+      <div className="space-y-2 rounded-2xl border glass p-4">
         <p className="font-semibold">Return checklist</p>
         {items.map((c) => <label key={c} className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-primary" checked={done.includes(c)} onChange={() => setDone((d) => (d.includes(c) ? d.filter((x) => x !== c) : [...d, c]))} />{c}</label>)}
         <Button size="lg" className="w-full" disabled={done.length < items.length} onClick={() => { actions.markReturned(b.id); toast.success("Return confirmed"); }}>Mark as Returned</Button>
@@ -169,7 +169,7 @@ function Review({ bid, name }: { bid: string; name: string }) {
   const [rating, setRating] = useState(5);
   const [text, setText] = useState("");
   return (
-    <div className="space-y-3 rounded-2xl border bg-card p-4">
+    <div className="space-y-3 rounded-2xl border glass p-4">
       <p className="font-bold">How was it with {name}?</p>
       <div className="flex gap-1">{[1, 2, 3, 4, 5].map((n) => <button key={n} onClick={() => setRating(n)} aria-label={`${n} stars`}><Star className={cn("size-8", n <= rating ? "fill-star text-star" : "text-border")} /></button>)}</div>
       <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder="Share a few words (optional)" className={cn(inputCls, "min-h-20")} />

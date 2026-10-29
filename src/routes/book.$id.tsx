@@ -55,7 +55,7 @@ function Book() {
     <Shell nav={false}>
       <TopBar title="Select dates" />
       <div className="space-y-4 px-4">
-        <div className="flex items-center gap-3 rounded-2xl border bg-card p-3"><Img src={item.image} alt="" className="size-14 rounded-xl" /><div><p className="font-semibold">{item.title}</p><p className="text-xs text-muted-foreground">Owner: {userOf(item.ownerId).name}</p></div></div>
+        <div className="flex items-center gap-3 rounded-2xl border glass p-3"><Img src={item.image} alt="" className="size-14 rounded-xl" /><div><p className="font-semibold">{item.title}</p><p className="text-xs text-muted-foreground">Owner: {userOf(item.ownerId).name}</p></div></div>
         <AvailabilityCalendar unavailable={unav} pending={pendingFor(s, item.id)} start={start} end={end} onPick={pick} />
         <div className="grid grid-cols-2 gap-3 rounded-2xl bg-secondary p-3 text-sm">
           <div><p className="text-xs text-secondary-foreground">Pickup</p><p className="font-semibold">{start ? fmtDate(start) : "Select date"}</p></div>
@@ -67,7 +67,7 @@ function Book() {
           <Field label="Return time"><select value={ret} onChange={(e) => setRet(e.target.value)} className={inputCls}>{TIMES.map((t) => <option key={t}>{t}</option>)}</select></Field>
         </div>
         {p && (
-          <div className="space-y-2 rounded-2xl border bg-card p-4 text-sm">
+          <div className="space-y-2 rounded-2xl border glass p-4 text-sm">
             <p className="font-bold">Price breakdown</p>
             <Row l={`${item.price ? inr(item.price) : "Free"} × ${p.days} day${p.days > 1 ? "s" : ""}`} r={inr(p.subtotal)} />
             <Row l="Service fee (5%)" r={inr(p.fee)} />

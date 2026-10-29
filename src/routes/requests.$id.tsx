@@ -52,12 +52,12 @@ function RequestPage() {
         {mine ? (
           <>
             <div className="flex items-center justify-between"><p className="font-bold">Offers ({offers.length})</p>
-              <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="rounded-full border bg-card px-3 py-1 text-xs"><option value="price">Lowest price</option><option value="distance">Nearest</option><option value="rating">Best rated</option></select></div>
+              <select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="rounded-full border glass px-3 py-1 text-xs"><option value="price">Lowest price</option><option value="distance">Nearest</option><option value="rating">Best rated</option></select></div>
             {offers.length === 0 && <Empty title="No offers yet" text="Neighbours will see your request on the community board." />}
             {offers.map(({ o, item }) => {
               const free = rangeIsFree(r.start, r.end, unavailableFor(s, item.id));
               return (
-                <div key={o.id} className="space-y-2 rounded-2xl border bg-card p-3">
+                <div key={o.id} className="space-y-2 rounded-2xl border glass p-3">
                   <div className="flex gap-3"><Img src={item.image} alt="" className="size-16 rounded-xl" /><div className="flex-1 space-y-1"><p className="font-semibold">{item.title}</p><PriceTag price={item.price} /><p className="text-xs text-muted-foreground">{userOf(o.ownerId).name} · {item.distance} km · {item.condition} · <Rating value={userOf(o.ownerId).rating} /></p></div></div>
                   <p className="text-sm text-muted-foreground">“{o.note}”</p>
                   <p className={free ? "text-xs text-success" : "text-xs text-destructive"}>{free ? "Available for your dates" : "Not available for your dates"}</p>
@@ -68,7 +68,7 @@ function RequestPage() {
             {r.status !== "closed" && <Button variant="ghost" className="w-full text-destructive" onClick={() => { actions.updateRequest(r.id, { status: "closed" }); toast("Request closed"); }}>Close request</Button>}
           </>
         ) : (
-          <div className="space-y-3 rounded-2xl border bg-card p-4">
+          <div className="space-y-3 rounded-2xl border glass p-4">
             <p className="font-bold">Offer one of your items</p>
             {myItems.length ? (
               <>

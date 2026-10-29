@@ -23,7 +23,7 @@ function Board() {
       <TopBar title="Looking for" right={<Button asChild size="sm"><Link to="/post-request">+ Post</Link></Button>} />
       <div className="space-y-3 px-4">
         {s.requests.map((r) => (
-          <Link key={r.id} to="/requests/$id" params={{ id: r.id }} className="block rounded-2xl border bg-card p-4 shadow-card">
+          <Link key={r.id} to="/requests/$id" params={{ id: r.id }} className="glass block rounded-2xl border p-4">
             <div className="flex items-center gap-2"><img src={userOf(r.userId).avatar} alt="" className="size-7 rounded-full" /><span className="text-xs text-muted-foreground">{r.userId === "me" ? "You" : userOf(r.userId).name} · {r.area}</span><span className="ml-auto rounded-full bg-secondary px-2.5 py-0.5 text-xs font-medium capitalize">{r.status === "offers" ? `${r.offers.length} offers` : r.status}</span></div>
             <p className="mt-2 font-semibold">{r.title}</p>
             <p className="text-xs text-muted-foreground">{r.category} · {fmtShort(r.start)} – {fmtShort(r.end)} · {r.pref}{r.budget ? ` · up to ₹${r.budget}/day` : ""}</p>

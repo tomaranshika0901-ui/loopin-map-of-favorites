@@ -26,7 +26,7 @@ export function AvailabilityCalendar({ unavailable, pending, start, end, onPick,
   const canPrev = ym.y > now.getFullYear() || ym.m > now.getMonth();
 
   return (
-    <div className="rounded-2xl border bg-card p-4">
+    <div className="rounded-2xl border glass p-4">
       <div className="mb-3 flex items-center justify-between">
         <button disabled={!canPrev} onClick={() => shift(-1)} className="grid size-8 place-items-center rounded-full hover:bg-muted disabled:opacity-30" aria-label="Previous month"><ChevronLeft className="size-4" /></button>
         <p className="font-semibold">{first.toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</p>
