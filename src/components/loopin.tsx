@@ -36,11 +36,11 @@ function BottomNav() {
           </div>
         </div>
       )}
-      <nav className="fixed bottom-0 left-1/2 z-30 flex w-full max-w-md -translate-x-1/2 items-end border-t bg-card/95 px-2 pb-4 pt-1 backdrop-blur">
+      <nav className="fixed bottom-0 left-1/2 z-30 flex w-full max-w-md -translate-x-1/2 items-end border-t bg-card/70 px-2 pb-4 pt-1 backdrop-blur-xl">
         <Link to="/" className={tab} activeProps={active} activeOptions={{ exact: true }}><Compass className="size-6" />Explore</Link>
         <Link to="/map" className={tab} activeProps={active}><MapPin className="size-6" />Map</Link>
         <button onClick={() => setOpen(true)} className={cn(tab, "-mt-6")} aria-label="Create">
-          <span className="grid size-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-float"><Plus className="size-7" /></span>Create
+          <span className="grid size-14 place-items-center rounded-full bg-gradient-to-br from-primary to-accent-foreground text-primary-foreground shadow-float"><Plus className="size-7" /></span>Create
         </button>
         <Link to="/activity" className={tab} activeProps={active}><ClipboardList className="size-6" />Activity</Link>
         <Link to="/profile" className={tab} activeProps={active}><UserIcon className="size-6" />Profile</Link>
@@ -52,7 +52,7 @@ function BottomNav() {
 export function TopBar({ title, right }: { title: string; right?: ReactNode }) {
   const router = useRouter();
   return (
-    <header className="sticky top-0 z-20 flex items-center gap-2 bg-background/95 px-4 py-3 backdrop-blur">
+    <header className="sticky top-0 z-20 flex items-center gap-2 bg-background/70 px-4 py-3 backdrop-blur-xl">
       <button onClick={() => router.history.back()} className="grid size-9 place-items-center rounded-full hover:bg-muted" aria-label="Back"><ChevronLeft className="size-5" /></button>
       <h1 className="flex-1 truncate text-lg font-bold">{title}</h1>
       {right}
