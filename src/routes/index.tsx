@@ -41,7 +41,7 @@ function Explore() {
     <Shell>
       <header className="flex items-start justify-between px-4 pt-6">
         <div>
-          <p className="text-3xl font-extrabold tracking-tight text-primary">Loopin</p>
+          <p className="font-display text-3xl font-extrabold tracking-tight text-primary">Loopin</p>
           <button className="mt-1 inline-flex items-center gap-1 text-sm font-medium"><MapPin className="size-4 text-primary" />{me.area}, Delhi<ChevronDown className="size-4" /></button>
         </div>
         <div className="flex items-center gap-1">
