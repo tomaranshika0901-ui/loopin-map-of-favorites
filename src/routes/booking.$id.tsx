@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Img, Shell, StatusBadge, TopBar, inputCls } from "@/components/loopin";
 import { Button } from "@/components/ui/button";
 import { addDays, daysBetween, fmtDate, inr, todayISO } from "@/lib/logic";
-import { actions, USERS, useStore } from "@/lib/store";
+import { actions, userOf, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/booking/$id")({
@@ -29,7 +29,7 @@ function BookingPage() {
   const item = b && s.items.find((i) => i.id === b.itemId);
   if (!b || !item) return <Shell><TopBar title="Booking not found" /></Shell>;
   const asOwner = item.ownerId === "me";
-  const other = USERS[asOwner ? b.borrowerId : item.ownerId];
+  const other = userOf(asOwner ? b.borrowerId : item.ownerId);
   const stepIdx = STEPS.indexOf(b.status as (typeof STEPS)[number]);
   const run = (r: { error?: string } | void, ok: string) => (r && r.error ? toast.error(r.error) : toast.success(ok));
 
@@ -108,7 +108,7 @@ function Line({ icon: Icon, l, r }: { icon: typeof MapPin; l: string; r: string 
   return <div className="flex gap-3 p-3"><Icon className="size-4 shrink-0 text-primary" /><span className="w-28 shrink-0 text-muted-foreground">{l}</span><span className="font-medium">{r}</span></div>;
 }
 
-function Collect({ bid, code, ownerName, accessories, meet, asOwner }: { bid: string; code: string; ownerName: string; accessories: string[]; meet?: string; asOwner: boolean }) {
+function Collect({ bid, code, ownerName, accessories, meet, asOwner }: { bid: string; code: string; ownerName: string; accessories: string[]; meet?: string | undefined; asOwner: boolean }) {
   const checks = ["Inspect overall condition", "Test basic functionality", ...accessories.map((a) => `Includes: ${a}`)];
   const [done, setDone] = useState<string[]>([]);
   const [entered, setEntered] = useState("");
@@ -121,7 +121,7 @@ function Collect({ bid, code, ownerName, accessories, meet, asOwner }: { bid: st
         <>
           <p className="text-sm text-muted-foreground">Ask the borrower for their 4-digit code to confirm handover.</p>
           <input value={entered} onChange={(e) => setEntered(e.target.value.replace(/\D/g, "").slice(0, 4))} placeholder="Enter code" className={cn(inputCls, "text-center text-xl tracking-[0.5em]")} />
-          <Button size="lg" className="w-full" disabled={entered.length !== 4} onClick={() => { if (entered !== code) return toast.error("Code doesn't match"); actions.collect(bid); toast.success("Handover confirmed"); }}>Confirm handover</Button>
+          <Button size="lg" className="w-full" disabled={entered.length !== 4} onClick={() => { if (entered !== code) { toast.error("Code doesn't match"); return; } actions.collect(bid); toast.success("Handover confirmed"); }}>Confirm handover</Button>
         </>
       ) : (
         <>

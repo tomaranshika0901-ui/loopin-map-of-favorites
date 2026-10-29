@@ -6,7 +6,7 @@ import { AvailabilityCalendar } from "@/components/AvailabilityCalendar";
 import { Img, ItemCard, PriceTag, Rating, Shell, TopBar, WishButton, BookingRow } from "@/components/loopin";
 import { Button } from "@/components/ui/button";
 import { inr, rangeDates } from "@/lib/logic";
-import { actions, pendingFor, unavailableFor, USERS, useStore } from "@/lib/store";
+import { actions, pendingFor, unavailableFor, userOf, useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/item/$id")({
   head: () => ({
@@ -27,7 +27,7 @@ function ItemPage() {
   const item = s.items.find((i) => i.id === id);
   useEffect(() => { if (item) actions.viewItem(item.id); }, [item?.id]);
   if (!item) return <Shell><TopBar title="Item not found" /><p className="p-6 text-muted-foreground">This listing no longer exists.</p></Shell>;
-  const owner = USERS[item.ownerId];
+  const owner = userOf(item.ownerId);
   const mine = item.ownerId === "me";
   const unav = unavailableFor(s, item.id);
   const booked = new Set<string>();

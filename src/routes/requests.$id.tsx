@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { Empty, Img, PriceTag, Rating, Shell, TopBar, inputCls } from "@/components/loopin";
 import { Button } from "@/components/ui/button";
 import { fmtShort, inr, rangeIsFree } from "@/lib/logic";
-import { actions, unavailableFor, USERS, useStore } from "@/lib/store";
+import { actions, unavailableFor, userOf, useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/requests/$id")({
   head: () => ({
@@ -34,7 +34,7 @@ function RequestPage() {
 
   const accept = (itemId: string) => {
     const res = actions.requestBooking({ itemId, start: r.start, end: r.end, pickupTime: "10:00", returnTime: "10:00" });
-    if ("error" in res) return toast.error(res.error);
+    if ("error" in res) { toast.error(res.error); return; }
     actions.updateRequest(r.id, { status: "matched" });
     toast.success("Booking request sent to the owner");
     nav({ to: "/booking/$id", params: { id: res.id! } });
@@ -58,7 +58,7 @@ function RequestPage() {
               const free = rangeIsFree(r.start, r.end, unavailableFor(s, item.id));
               return (
                 <div key={o.id} className="space-y-2 rounded-2xl border bg-card p-3">
-                  <div className="flex gap-3"><Img src={item.image} alt="" className="size-16 rounded-xl" /><div className="flex-1 space-y-1"><p className="font-semibold">{item.title}</p><PriceTag price={item.price} /><p className="text-xs text-muted-foreground">{USERS[o.ownerId].name} · {item.distance} km · {item.condition} · <Rating value={USERS[o.ownerId].rating} /></p></div></div>
+                  <div className="flex gap-3"><Img src={item.image} alt="" className="size-16 rounded-xl" /><div className="flex-1 space-y-1"><p className="font-semibold">{item.title}</p><PriceTag price={item.price} /><p className="text-xs text-muted-foreground">{userOf(o.ownerId).name} · {item.distance} km · {item.condition} · <Rating value={userOf(o.ownerId).rating} /></p></div></div>
                   <p className="text-sm text-muted-foreground">“{o.note}”</p>
                   <p className={free ? "text-xs text-success" : "text-xs text-destructive"}>{free ? "Available for your dates" : "Not available for your dates"}</p>
                   <div className="flex gap-2"><Button variant="outline" size="sm" asChild><Link to="/item/$id" params={{ id: item.id }}>View</Link></Button><Button size="sm" disabled={!free || r.status === "matched"} onClick={() => accept(item.id)}>Request this item</Button></div>

@@ -1,7 +1,7 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { Bell, ChevronLeft, Compass, Heart, MapPin, MessageCircle, Plus, Star, User as UserIcon, ClipboardList, PackageOpen } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { actions, STATUS_LABEL, USERS, useStore, type Booking, type BookingStatus, type Item } from "@/lib/store";
+import { actions, STATUS_LABEL, userOf, useStore, type Booking, type BookingStatus, type Item } from "@/lib/store";
 import { inr } from "@/lib/logic";
 import { cn } from "@/lib/utils";
 
@@ -96,7 +96,7 @@ export function WishButton({ id, className }: { id: string; className?: string }
 }
 
 export function ItemCard({ item, wide }: { item: Item; wide?: boolean }) {
-  const owner = USERS[item.ownerId];
+  const owner = userOf(item.ownerId);
   return (
     <Link to="/item/$id" params={{ id: item.id }} className={cn("block shrink-0 overflow-hidden rounded-2xl border bg-card shadow-card", wide ? "w-full" : "w-44")}>
       <div className="relative aspect-[4/3]">
@@ -128,7 +128,7 @@ export function BookingRow({ b }: { b: Booking }) {
   const s = useStore();
   const item = s.items.find((i) => i.id === b.itemId);
   if (!item) return null;
-  const other = USERS[b.borrowerId === "me" ? item.ownerId : b.borrowerId];
+  const other = userOf(b.borrowerId === "me" ? item.ownerId : b.borrowerId);
   return (
     <Link to="/booking/$id" params={{ id: b.id }} className="flex gap-3 rounded-2xl border bg-card p-3 shadow-card">
       <Img src={item.image} alt={item.title} className="size-16 rounded-xl" />

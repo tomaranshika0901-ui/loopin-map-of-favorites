@@ -5,7 +5,7 @@ import { AvailabilityCalendar } from "@/components/AvailabilityCalendar";
 import { Img, Shell, TopBar, Field, inputCls } from "@/components/loopin";
 import { Button } from "@/components/ui/button";
 import { fmtDate, inr, priceBreakdown, rangeIsFree, rentalDays } from "@/lib/logic";
-import { actions, pendingFor, unavailableFor, USERS, useStore } from "@/lib/store";
+import { actions, pendingFor, unavailableFor, userOf, useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/book/$id")({
   head: () => ({
@@ -55,7 +55,7 @@ function Book() {
     <Shell nav={false}>
       <TopBar title="Select dates" />
       <div className="space-y-4 px-4">
-        <div className="flex items-center gap-3 rounded-2xl border bg-card p-3"><Img src={item.image} alt="" className="size-14 rounded-xl" /><div><p className="font-semibold">{item.title}</p><p className="text-xs text-muted-foreground">Owner: {USERS[item.ownerId]?.name}</p></div></div>
+        <div className="flex items-center gap-3 rounded-2xl border bg-card p-3"><Img src={item.image} alt="" className="size-14 rounded-xl" /><div><p className="font-semibold">{item.title}</p><p className="text-xs text-muted-foreground">Owner: {userOf(item.ownerId).name}</p></div></div>
         <AvailabilityCalendar unavailable={unav} pending={pendingFor(s, item.id)} start={start} end={end} onPick={pick} />
         <div className="grid grid-cols-2 gap-3 rounded-2xl bg-secondary p-3 text-sm">
           <div><p className="text-xs text-secondary-foreground">Pickup</p><p className="font-semibold">{start ? fmtDate(start) : "Select date"}</p></div>

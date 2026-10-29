@@ -22,14 +22,14 @@ export type Msg = { id: string; from: string; text: string; at: number };
 export type Offer = { id: string; itemId: string; ownerId: string; note: string };
 export type LookReq = {
   id: string; userId: string; title: string; category: Category; start: string; end: string; area: string;
-  maxKm: number; pref: "Free" | "Paid" | "Either"; budget?: number; status: "open" | "offers" | "matched" | "closed" | "expired";
+  maxKm: number; pref: "Free" | "Paid" | "Either"; budget?: number | undefined; status: "open" | "offers" | "matched" | "closed" | "expired";
   offers: Offer[]; createdAt: number;
 };
 export type Notif = { id: string; text: string; to: string; at: number; read: boolean };
 
 export const ME = "me";
 const av = (n: number) => `https://i.pravatar.cc/150?img=${n}`;
-export const USERS: Record<string, User> = {
+const USER_LIST: Record<string, User> = {
   me: { id: "me", name: "Anshika T.", avatar: av(47), rating: 4.9, reviews: 12, verified: true, area: "Green Park" },
   rohan: { id: "rohan", name: "Rohan S.", avatar: av(12), rating: 4.8, reviews: 24, verified: true, area: "Green Park" },
   neha: { id: "neha", name: "Neha K.", avatar: av(45), rating: 4.7, reviews: 18, verified: true, area: "Hauz Khas" },
@@ -63,7 +63,7 @@ const id = (p: string) => `${p}_${Math.random().toString(36).slice(2, 8)}`;
 
 function seed(): State {
   const items = seedItems();
-  const canon = items[0];
+  const canon = items[0]!;
   const b1Start = addDays(T, 4), b1End = addDays(T, 7);
   return {
     items,
@@ -155,7 +155,7 @@ export const actions = {
     const bid = id("b");
     const total = priceBreakdown(item.price, item.deposit, p.start, p.end).total;
     set((s) => ({ ...s, bookings: [{ ...p, id: bid, borrowerId: ME, status: "pending", total, createdAt: Date.now(), code: code() }, ...s.bookings], threads: { ...s.threads, [bid]: [] } }));
-    notify(`Request sent to ${USERS[item.ownerId]?.name ?? "owner"} for ${item.title}`, `/booking/${bid}`);
+    notify(`Request sent to ${userOf(item.ownerId).name ?? "owner"} for ${item.title}`, `/booking/${bid}`);
     return { id: bid };
   },
   decide(bid: string, accept: boolean) {
@@ -212,3 +212,6 @@ export const actions = {
 export const STATUS_LABEL: Record<BookingStatus, string> = {
   pending: "Pending approval", confirmed: "Confirmed", declined: "Declined", cancelled: "Cancelled", in_use: "In use", returned: "Returned", completed: "Completed",
 };
+
+const UNKNOWN: User = { id: "unknown", name: "Neighbour", avatar: "https://i.pravatar.cc/150?img=1", rating: 0, reviews: 0, verified: false, area: "" };
+export const userOf = (uid: string): User => USER_LIST[uid] ?? UNKNOWN;

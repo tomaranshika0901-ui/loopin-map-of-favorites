@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { ItemCard, Rating, Section, Shell, Empty } from "@/components/loopin";
 import { Switch } from "@/components/ui/switch";
-import { actions, USERS, useStore } from "@/lib/store";
+import { actions, userOf, useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
@@ -20,7 +20,7 @@ export const Route = createFileRoute("/profile")({
 
 function Profile() {
   const s = useStore();
-  const me = USERS.me;
+  const me = userOf("me");
   const [alerts, setAlerts] = useState(true);
   const [hideDist, setHideDist] = useState(false);
   const saved = s.items.filter((i) => s.wishlist.includes(i.id));

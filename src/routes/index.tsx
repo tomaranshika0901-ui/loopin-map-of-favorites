@@ -3,7 +3,7 @@ import { ChevronDown, LayoutGrid, MapPin, Megaphone, MessageSquare, Search, Slid
 import { useMemo, useState } from "react";
 import { Empty, ItemCard, NotifBell, Section, Shell } from "@/components/loopin";
 import { Button } from "@/components/ui/button";
-import { CATEGORIES, USERS, useStore, type Category } from "@/lib/store";
+import { CATEGORIES, userOf, useStore, type Category } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
@@ -27,7 +27,7 @@ function Explore() {
   const [showFilters, setShowFilters] = useState(false);
   const [price, setPrice] = useState<"Any" | "Free" | "Paid">("Any");
   const [maxKm, setMaxKm] = useState(5);
-  const me = USERS.me;
+  const me = userOf("me");
 
   const results = useMemo(() => s.items.filter((i) => !i.paused)
     .filter((i) => cat === "All" || i.category === cat)

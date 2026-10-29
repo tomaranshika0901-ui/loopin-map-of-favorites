@@ -3,7 +3,7 @@ import { Send } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Img, Shell, StatusBadge, TopBar } from "@/components/loopin";
 import { fmtShort } from "@/lib/logic";
-import { actions, USERS, useStore } from "@/lib/store";
+import { actions, userOf, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/chat/$id")({
@@ -31,12 +31,12 @@ function Chat() {
   useEffect(() => end.current?.scrollIntoView({ behavior: "smooth" }), [msgs.length]);
   if (!b || !item) return <Shell><TopBar title="Chat" /></Shell>;
   const otherId = item.ownerId === "me" ? b.borrowerId : item.ownerId;
-  const other = USERS[otherId];
+  const other = userOf(otherId);
   const send = () => {
     if (!text.trim()) return;
     actions.send(id, text.trim());
     setText("");
-    setTimeout(() => actions.send(id, REPLIES[Math.floor(Math.random() * REPLIES.length)], otherId), 1200);
+    setTimeout(() => actions.send(id, REPLIES[Math.floor(Math.random() * REPLIES.length)] ?? "👍", otherId), 1200);
   };
   return (
     <Shell nav={false}>

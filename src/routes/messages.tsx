@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Empty, Img, Shell, TopBar } from "@/components/loopin";
-import { USERS, useStore } from "@/lib/store";
+import { userOf, useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/messages")({
   head: () => ({
@@ -23,7 +23,7 @@ function Messages() {
       <div className="space-y-2 px-4">
         {threads.length === 0 && <Empty title="No conversations" text="Chats start when you send or receive a request." />}
         {threads.map(({ b, item, last }) => {
-          const other = USERS[item.ownerId === "me" ? b.borrowerId : item.ownerId];
+          const other = userOf(item.ownerId === "me" ? b.borrowerId : item.ownerId);
           return (
             <Link key={b.id} to="/chat/$id" params={{ id: b.id }} className="flex items-center gap-3 rounded-2xl border bg-card p-3">
               <div className="relative"><img src={other.avatar} alt="" className="size-12 rounded-full" /><Img src={item.image} alt="" className="absolute -bottom-1 -right-1 size-6 rounded-md border-2 border-card" /></div>
