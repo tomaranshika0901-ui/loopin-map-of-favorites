@@ -40,7 +40,7 @@ function BottomNav() {
         <Link to="/" className={tab} activeProps={active} activeOptions={{ exact: true }}><Compass className="size-6" />Explore</Link>
         <Link to="/map" className={tab} activeProps={active}><MapPin className="size-6" />Map</Link>
         <button onClick={() => setOpen(true)} className={cn(tab, "-mt-6")} aria-label="Create">
-          <span className="grid size-14 place-items-center rounded-full bg-gradient-to-br from-primary to-accent-foreground text-primary-foreground shadow-float"><Plus className="size-7" /></span>Create
+          <span className="grid size-14 place-items-center rounded-full bg-gradient-to-br from-primary to-accent text-primary-foreground shadow-float"><Plus className="size-7" /></span>Create
         </button>
         <Link to="/activity" className={tab} activeProps={active}><ClipboardList className="size-6" />Activity</Link>
         <Link to="/profile" className={tab} activeProps={active}><UserIcon className="size-6" />Profile</Link>
@@ -98,7 +98,7 @@ export function WishButton({ id, className }: { id: string; className?: string }
 export function ItemCard({ item, wide }: { item: Item; wide?: boolean }) {
   const owner = userOf(item.ownerId);
   return (
-    <Link to="/item/$id" params={{ id: item.id }} className={cn("block shrink-0 overflow-hidden rounded-2xl border bg-card shadow-card", wide ? "w-full" : "w-44")}>
+    <Link to="/item/$id" params={{ id: item.id }} className={cn("glass block shrink-0 overflow-hidden rounded-2xl border", wide ? "w-full" : "w-44")}>
       <div className="relative aspect-[4/3]">
         <Img src={item.image} alt={item.title} className="size-full" />
         <WishButton id={item.id} className="absolute right-2 top-2" />
@@ -130,7 +130,7 @@ export function BookingRow({ b }: { b: Booking }) {
   if (!item) return null;
   const other = userOf(b.borrowerId === "me" ? item.ownerId : b.borrowerId);
   return (
-    <Link to="/booking/$id" params={{ id: b.id }} className="flex gap-3 rounded-2xl border bg-card p-3 shadow-card">
+    <Link to="/booking/$id" params={{ id: b.id }} className="glass flex gap-3 rounded-2xl border p-3">
       <Img src={item.image} alt={item.title} className="size-16 rounded-xl" />
       <div className="min-w-0 flex-1 space-y-1">
         <p className="truncate text-sm font-semibold">{item.title}</p>
@@ -152,7 +152,7 @@ export function Section({ title, action, children }: { title: string; action?: R
 
 export function Empty({ title, text, children }: { title: string; text: string; children?: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-dashed bg-card p-6 text-center">
+    <div className="glass rounded-2xl border border-dashed p-6 text-center">
       <p className="font-semibold">{title}</p><p className="mt-1 text-sm text-muted-foreground">{text}</p>
       {children && <div className="mt-4">{children}</div>}
     </div>
