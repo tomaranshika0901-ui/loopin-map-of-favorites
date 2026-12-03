@@ -9,6 +9,8 @@ export const Route = createFileRoute("/messages")({
       { name: "description", content: "All your conversations with lenders and borrowers." },
       { property: "og:title", content: "Messages — Loopin" },
       { property: "og:description", content: "All your conversations with lenders and borrowers." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Messages,

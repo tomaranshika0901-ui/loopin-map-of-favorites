@@ -11,6 +11,8 @@ export const Route = createFileRoute("/requests/")({
       { name: "description", content: "See what neighbours need and offer your items." },
       { property: "og:title", content: "Looking for — Loopin community board" },
       { property: "og:description", content: "See what neighbours need and offer your items." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Board,

@@ -12,6 +12,8 @@ export const Route = createFileRoute("/notifications")({
       { name: "description", content: "Requests, approvals, reminders and offers." },
       { property: "og:title", content: "Notifications — Loopin" },
       { property: "og:description", content: "Requests, approvals, reminders and offers." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Notifs,

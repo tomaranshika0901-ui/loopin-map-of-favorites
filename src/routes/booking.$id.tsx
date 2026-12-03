@@ -15,6 +15,8 @@ export const Route = createFileRoute("/booking/$id")({
       { name: "description", content: "Track your borrow request from approval to return." },
       { property: "og:title", content: "Booking — Loopin" },
       { property: "og:description", content: "Track your borrow request from approval to return." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: BookingPage,

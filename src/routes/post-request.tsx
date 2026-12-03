@@ -13,6 +13,8 @@ export const Route = createFileRoute("/post-request")({
       { name: "description", content: "Tell neighbours what you're looking for and get offers." },
       { property: "og:title", content: "Post what you need — Loopin" },
       { property: "og:description", content: "Tell neighbours what you're looking for and get offers." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: PostRequest,

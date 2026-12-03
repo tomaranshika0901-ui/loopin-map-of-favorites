@@ -32,7 +32,7 @@ export function AvailabilityCalendar({ unavailable, pending, start, end, onPick,
         <p className="font-semibold">{first.toLocaleDateString("en-IN", { month: "long", year: "numeric" })}</p>
         <button onClick={() => shift(1)} className="grid size-8 place-items-center rounded-full hover:bg-muted" aria-label="Next month"><ChevronRight className="size-4" /></button>
       </div>
-      <div className="grid grid-cols-7 text-center text-[11px] font-medium text-muted-foreground">{["M", "T", "W", "T", "F", "S", "S"].map((d, i) => <span key={i} className="py-1">{d}</span>)}</div>
+      <div className="grid grid-cols-7 text-center text-xs font-medium text-muted-foreground">{["M", "T", "W", "T", "F", "S", "S"].map((d, i) => <span key={i} className="py-1">{d}</span>)}</div>
       <div className="grid grid-cols-7 gap-y-1">
         {cells.map((d, i) => {
           if (!d) return <span key={i} />;
@@ -51,7 +51,7 @@ export function AvailabilityCalendar({ unavailable, pending, start, end, onPick,
                 ownerMode && un && !isBooked && "bg-muted text-muted-foreground line-through",
                 isBooked && "bg-success-soft text-success",
                 pend && !edge && !inRange && "bg-warning-soft text-warning",
-                inRange && "rounded-none bg-secondary",
+                inRange && "rounded-none bg-primary/20",
                 edge && "bg-primary font-semibold text-primary-foreground",
                 !disabled && !edge && "hover:ring-1 hover:ring-primary")}>
               {Number(d.slice(8))}
@@ -59,7 +59,7 @@ export function AvailabilityCalendar({ unavailable, pending, start, end, onPick,
           );
         })}
       </div>
-      <div className="mt-3 flex flex-wrap gap-3 text-[11px] text-muted-foreground">
+      <div className="mt-3 flex flex-wrap gap-3 text-xs text-muted-foreground">
         <Legend cls="bg-primary" label="Selected" />
         <Legend cls="bg-warning-soft border border-warning" label="Pending" />
         {ownerMode && <Legend cls="bg-success-soft border border-success" label="Booked" />}

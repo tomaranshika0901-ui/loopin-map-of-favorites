@@ -13,6 +13,8 @@ export const Route = createFileRoute("/requests/$id")({
       { name: "description", content: "Compare offers from neighbours or make your own." },
       { property: "og:title", content: "Request details — Loopin" },
       { property: "og:description", content: "Compare offers from neighbours or make your own." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: RequestPage,

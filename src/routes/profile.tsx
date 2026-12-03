@@ -13,6 +13,8 @@ export const Route = createFileRoute("/profile")({
       { name: "description", content: "Your verification, reviews, saved items and settings." },
       { property: "og:title", content: "Profile — Loopin" },
       { property: "og:description", content: "Your verification, reviews, saved items and settings." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Profile,

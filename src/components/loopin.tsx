@@ -8,8 +8,8 @@ import { cn } from "@/lib/utils";
 export function Shell({ children, nav = true }: { children: ReactNode; nav?: boolean }) {
   useStore();
   return (
-    <div className="min-h-screen bg-muted/60">
-      <div className="relative mx-auto min-h-screen max-w-md bg-background pb-28 shadow-card">
+    <div className="min-h-screen">
+      <div className="relative mx-auto min-h-screen max-w-md bg-transparent pb-28 shadow-card">
         {children}
         {nav && <BottomNav />}
       </div>
@@ -19,28 +19,28 @@ export function Shell({ children, nav = true }: { children: ReactNode; nav?: boo
 
 function BottomNav() {
   const [open, setOpen] = useState(false);
-  const tab = "flex flex-1 flex-col items-center gap-1 py-2 text-[11px] font-medium text-muted-foreground";
-  const active = { className: "!text-primary" };
+  const tab = "relative flex flex-1 flex-col items-center gap-1 py-1 text-xs font-medium text-muted-foreground";
+  const active = { className: "nav-active" };
   return (
     <>
       {open && (
-        <div className="fixed inset-0 z-40 bg-foreground/30 backdrop-blur-sm" onClick={() => setOpen(false)}>
+        <div className="fixed inset-0 z-40 bg-background/70 backdrop-blur-sm" onClick={() => setOpen(false)}>
           <div className="glass absolute bottom-28 left-1/2 w-[min(92vw,26rem)] -translate-x-1/2 space-y-2 rounded-3xl border p-4" onClick={(e) => e.stopPropagation()}>
             <p className="px-1 pb-1 text-sm font-semibold">What would you like to do?</p>
             <Link to="/list-item" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-2xl bg-secondary/90 p-4">
               <PackageOpen className="size-6 text-primary" /><div><p className="font-semibold">List an Item</p><p className="text-xs text-muted-foreground">Lend or rent something you own</p></div>
             </Link>
-            <Link to="/post-request" onClick={() => setOpen(false)} className="flex items-center gap-3 rounded-2xl border bg-white/40 p-4">
+            <Link to="/post-request" onClick={() => setOpen(false)} className="glass flex items-center gap-3 rounded-2xl border p-4">
               <MessageCircle className="size-6 text-primary" /><div><p className="font-semibold">Post What You Need</p><p className="text-xs text-muted-foreground">Let neighbours offer their items</p></div>
             </Link>
           </div>
         </div>
       )}
-      <nav className="glass fixed bottom-0 left-1/2 z-30 flex w-full max-w-md -translate-x-1/2 items-end border-t px-2 pb-4 pt-1">
+      <nav className="glass fixed bottom-4 left-1/2 z-30 flex w-[calc(100%_-_2rem)] max-w-[26rem] -translate-x-1/2 items-end justify-around rounded-[28px] border px-3 pb-1 pt-1 shadow-float">
         <Link to="/" className={tab} activeProps={active} activeOptions={{ exact: true }}><Compass className="size-6" />Explore</Link>
         <Link to="/map" className={tab} activeProps={active}><MapPin className="size-6" />Map</Link>
         <button onClick={() => setOpen(true)} className={cn(tab, "-mt-6")} aria-label="Create">
-          <span className="grid size-14 place-items-center rounded-full bg-gradient-to-br from-primary to-accent text-primary-foreground shadow-float"><Plus className="size-7" /></span>Create
+          <span className="grid size-14 place-items-center rounded-full bg-linear-to-br from-primary to-primary-dark text-primary-foreground shadow-float"><Plus className="size-7" /></span>Create
         </button>
         <Link to="/activity" className={tab} activeProps={active}><ClipboardList className="size-6" />Activity</Link>
         <Link to="/profile" className={tab} activeProps={active}><UserIcon className="size-6" />Profile</Link>
@@ -78,7 +78,7 @@ export function Img({ src, alt, className }: { src: string; alt: string; classNa
 }
 
 export function PriceTag({ price, className }: { price: number; className?: string }) {
-  return <span className={cn("rounded-lg px-2 py-0.5 text-xs font-semibold", price === 0 ? "bg-success text-primary-foreground" : "bg-primary text-primary-foreground", className)}>{price === 0 ? "Free" : `${inr(price)} / day`}</span>;
+  return <span className={cn("rounded-full bg-linear-to-br from-primary to-primary-dark px-3 py-1 text-sm font-bold text-primary-foreground", className)}>{price === 0 ? "Free" : `${inr(price)} / day`}</span>;
 }
 
 export function Rating({ value, count }: { value: number; count?: number }) {
@@ -162,4 +162,4 @@ export function Empty({ title, text, children }: { title: string; text: string; 
 export const Field = ({ label, children }: { label: string; children: ReactNode }) => (
   <label className="block space-y-1.5"><span className="text-sm font-medium">{label}</span>{children}</label>
 );
-export const inputCls = "w-full rounded-xl border bg-card px-3.5 py-3 text-sm outline-none focus:ring-2 focus:ring-ring";
+export const inputCls = "w-full rounded-[14px] border bg-card px-3.5 py-3 text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/25";

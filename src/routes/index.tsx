@@ -13,6 +13,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Borrow or rent cameras, tools, tents and more from neighbours near you." },
       { property: "og:title", content: "Explore nearby items — Loopin" },
       { property: "og:description", content: "Borrow or rent cameras, tools, tents and more from neighbours near you." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Explore,

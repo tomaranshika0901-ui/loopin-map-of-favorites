@@ -14,6 +14,8 @@ export const Route = createFileRoute("/map")({
       { name: "description", content: "Find items to borrow on a map of your neighbourhood." },
       { property: "og:title", content: "Live map — Loopin" },
       { property: "og:description", content: "Find items to borrow on a map of your neighbourhood." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: MapPage,
@@ -62,8 +64,8 @@ function MapPage() {
           <div className="absolute left-1/2 top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-chart-5 ring-4 ring-card" />
           {items.map((i) => (
             <button key={i.id} onClick={() => setSel(i.id)} className="absolute -translate-x-1/2 -translate-y-full transition" style={{ left: `${i.x}%`, top: `${i.y}%` }} aria-label={i.title}>
-              <span className={cn("block size-14 overflow-hidden rounded-full border-4 bg-card", sel === i.id ? "scale-110 border-primary" : i.price === 0 ? "border-success" : "border-star")}><Img src={i.image} alt="" className="size-full" /></span>
-              <span className={cn("mx-auto -mt-1 block size-3 rotate-45", sel === i.id ? "bg-primary" : i.price === 0 ? "bg-success" : "bg-star")} />
+              <span className={cn("block size-14 overflow-hidden rounded-full border-4 bg-card ring-2 ring-primary/40", sel === i.id ? "scale-110 border-primary ring-4 ring-primary/50" : "border-card")}><Img src={i.image} alt="" className="size-full" /></span>
+              <span className={cn("mx-auto -mt-1 block size-3 rotate-45", sel === i.id ? "bg-primary" : "bg-primary/70")} />
             </button>
           ))}
           <button onClick={() => setSel(null)} className="absolute bottom-4 right-4 grid size-11 place-items-center rounded-full glass" aria-label="My location"><LocateFixed className="size-5" /></button>
@@ -89,7 +91,7 @@ function MapPage() {
             <Button asChild variant="outline" size="lg"><Link to="/item/$id" params={{ id: item.id }}>View details</Link></Button>
             <Button asChild size="lg"><Link to="/book/$id" params={{ id: item.id }}>Check availability</Link></Button>
           </div>
-          <p className="mt-2 text-center text-[11px] text-muted-foreground">Approximate location shown. Exact pickup point is shared after the owner approves.</p>
+          <p className="mt-2 text-center text-xs text-muted-foreground">Approximate location shown. Exact pickup point is shared after the owner approves.</p>
         </div>
       )}
     </Shell>

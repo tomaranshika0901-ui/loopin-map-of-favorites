@@ -14,6 +14,8 @@ export const Route = createFileRoute("/activity")({
       { name: "description", content: "Your borrowings, lending, requests and upcoming exchanges." },
       { property: "og:title", content: "My activity — Loopin" },
       { property: "og:description", content: "Your borrowings, lending, requests and upcoming exchanges." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Activity,

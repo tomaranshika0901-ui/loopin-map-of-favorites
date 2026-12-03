@@ -13,6 +13,8 @@ export const Route = createFileRoute("/chat/$id")({
       { name: "description", content: "Plan pickup and return with your neighbour." },
       { property: "og:title", content: "Chat — Loopin" },
       { property: "og:description", content: "Plan pickup and return with your neighbour." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Chat,
@@ -50,14 +52,14 @@ function Chat() {
         {msgs.length === 0 && <p className="text-center text-sm text-muted-foreground">Say hi and agree on a handover spot.</p>}
         {msgs.map((m) => (
           <div key={m.id} className={cn("max-w-[80%] rounded-2xl px-3.5 py-2.5 text-sm", m.from === "me" ? "ml-auto bg-secondary" : "border glass")}>
-            {m.text}<p className="mt-1 text-right text-[10px] text-muted-foreground">{new Date(m.at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</p>
+            {m.text}<p className="mt-1 text-right text-xs text-muted-foreground">{new Date(m.at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</p>
           </div>
         ))}
         <div ref={end} />
       </div>
       <div className="sticky bottom-0 flex gap-2 border-t bg-card p-3">
-        <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send()} placeholder="Type a message…" className="flex-1 rounded-full border bg-background px-4 text-sm outline-none" />
-        <button onClick={send} className="grid size-11 place-items-center rounded-full bg-primary text-primary-foreground" aria-label="Send"><Send className="size-4" /></button>
+        <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send()} placeholder="Type a message…" className="flex-1 rounded-full border bg-card px-4 text-sm outline-none focus:border-primary" />
+        <button onClick={send} className="grid size-11 place-items-center rounded-full bg-linear-to-br from-primary to-primary-dark text-primary-foreground shadow-float" aria-label="Send"><Send className="size-4" /></button>
       </div>
     </Shell>
   );

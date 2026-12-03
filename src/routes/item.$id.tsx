@@ -15,6 +15,8 @@ export const Route = createFileRoute("/item/$id")({
       { name: "description", content: "See photos, price, deposit and availability before you borrow." },
       { property: "og:title", content: "Item details — Loopin" },
       { property: "og:description", content: "See photos, price, deposit and availability before you borrow." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: ItemPage,

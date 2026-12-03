@@ -5,8 +5,9 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-display: "Sora", ui-sans-serif, sans-serif;
+  --font-display: "Manrope", ui-sans-serif, sans-serif;
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --text-sm: 0.9375rem;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -21,6 +22,8 @@
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: var(--primary-foreground);
+  --color-primary-dark: var(--primary-dark);
+  --color-raised: var(--raised);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -55,54 +58,57 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --shadow-card: 0 1px 2px oklch(0.4 0.05 60 / 6%), 0 4px 16px -6px oklch(0.4 0.05 60 / 12%);
-  --shadow-float: 0 10px 30px -8px oklch(0.62 0.14 48 / 45%);
-  --shadow-glass: 0 8px 32px -12px oklch(0.45 0.06 60 / 25%), inset 0 1px 0 oklch(1 0 0 / 70%);
+  --shadow-card: 0 1px 2px color-mix(in oklab, var(--background) 55%, transparent), 0 4px 16px -6px color-mix(in oklab, var(--background) 72%, transparent);
+  --shadow-float: 0 10px 30px -8px color-mix(in oklab, var(--primary) 42%, transparent);
+  --shadow-glass: 0 8px 32px -12px color-mix(in oklab, var(--background) 75%, transparent), inset 0 1px 0 color-mix(in oklab, var(--foreground) 5%, transparent);
 }
 
 :root {
-  --radius: 0.875rem;
-  --background: oklch(0.945 0.02 85);
-  --foreground: oklch(0.3 0.025 60);
-  --card: oklch(0.975 0.012 85);
-  --card-foreground: oklch(0.3 0.025 60);
-  --popover: oklch(0.975 0.012 85);
-  --popover-foreground: oklch(0.3 0.025 60);
-  --primary: oklch(0.62 0.14 48);
-  --primary-foreground: oklch(0.98 0.01 85);
-  --secondary: oklch(0.88 0.045 125);
-  --secondary-foreground: oklch(0.4 0.06 125);
-  --muted: oklch(0.92 0.02 80);
-  --muted-foreground: oklch(0.5 0.025 60);
-  --accent: oklch(0.74 0.11 68);
-  --accent-foreground: oklch(0.32 0.05 60);
-  --destructive: oklch(0.5 0.17 30);
-  --destructive-foreground: oklch(0.98 0 0);
-  --danger-soft: oklch(0.94 0.03 40);
-  --warning: oklch(0.6 0.12 70);
-  --warning-soft: oklch(0.94 0.05 85);
-  --success: oklch(0.5 0.09 140);
-  --success-soft: oklch(0.92 0.04 130);
-  --star: oklch(0.78 0.13 75);
-  --map: oklch(0.94 0.02 85);
-  --map-road: oklch(0.99 0.005 80);
-  --map-park: oklch(0.88 0.05 130);
-  --border: oklch(0.89 0.02 75);
-  --input: oklch(0.89 0.02 75);
-  --ring: oklch(0.62 0.14 48);
-  --chart-1: oklch(0.62 0.14 48);
-  --chart-2: oklch(0.74 0.11 68);
-  --chart-3: oklch(0.5 0.09 140);
-  --chart-4: oklch(0.5 0.17 30);
-  --chart-5: oklch(0.65 0.08 120);
-  --sidebar: oklch(0.975 0.012 85);
-  --sidebar-foreground: oklch(0.3 0.025 60);
-  --sidebar-primary: oklch(0.62 0.14 48);
-  --sidebar-primary-foreground: oklch(0.98 0 0);
-  --sidebar-accent: oklch(0.88 0.045 125);
-  --sidebar-accent-foreground: oklch(0.4 0.06 125);
-  --sidebar-border: oklch(0.89 0.02 75);
-  --sidebar-ring: oklch(0.62 0.14 48);
+  color-scheme: dark;
+  --radius: 0.75rem;
+  --background: oklch(0.11284 0.02662 59.40);
+  --foreground: oklch(1 0 0);
+  --card: oklch(0.19176 0.01402 34.41);
+  --card-foreground: oklch(1 0 0);
+  --raised: oklch(0.22872 0.01775 42.86);
+  --popover: var(--raised);
+  --popover-foreground: var(--foreground);
+  --primary: oklch(0.68490 0.20840 37.57);
+  --primary-dark: oklch(0.43734 0.15007 35.92);
+  --primary-foreground: oklch(1 0 0);
+  --secondary: var(--raised);
+  --secondary-foreground: oklch(0.84832 0 89.88);
+  --muted: var(--raised);
+  --muted-foreground: oklch(0.66564 0.01119 48.55);
+  --accent: var(--raised);
+  --accent-foreground: var(--foreground);
+  --destructive: oklch(0.62557 0.19334 23.03);
+  --destructive-foreground: oklch(1 0 0);
+  --danger-soft: color-mix(in srgb, var(--destructive) 15%, var(--card));
+  --warning: oklch(0.81650 0.13986 80.10);
+  --warning-soft: color-mix(in srgb, var(--warning) 15%, var(--card));
+  --success: oklch(0.71870 0.14621 157.32);
+  --success-soft: color-mix(in srgb, var(--success) 15%, var(--card));
+  --star: var(--warning);
+  --map: oklch(0.145 0.024 35);
+  --map-road: oklch(0.24 0.028 35);
+  --map-park: oklch(0.205 0.04 150);
+  --border: oklch(1 0 0 / 6%);
+  --input: oklch(1 0 0 / 12%);
+  --ring: var(--primary);
+  --chart-1: var(--primary);
+  --chart-2: var(--warning);
+  --chart-3: var(--success);
+  --chart-4: var(--destructive);
+  --chart-5: var(--success);
+  --sidebar: var(--card);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--raised);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--primary);
 }
 
 @layer base {
@@ -112,16 +118,18 @@
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    background-image: radial-gradient(circle at 8% 0%, oklch(0.85 0.06 125 / 32%), transparent 42%), radial-gradient(circle at 92% 8%, oklch(0.86 0.09 70 / 35%), transparent 45%), radial-gradient(circle at 50% 100%, oklch(0.9 0.04 75 / 30%), transparent 50%);
+    background-image: radial-gradient(circle at 88% 0%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 42%);
     background-attachment: fixed;
   }
-  h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.02em; }
+  h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: 0; }
+  input::placeholder, textarea::placeholder { color: var(--color-muted-foreground); opacity: 1; }
+  option { background-color: var(--raised); color: var(--foreground); }
 }
 
 @utility glass {
-  background: oklch(0.975 0.012 85 / 72%);
-  backdrop-filter: blur(16px) saturate(1.5);
-  border-color: oklch(1 0 0 / 65%);
+  background: color-mix(in srgb, var(--card) 86%, transparent);
+  backdrop-filter: blur(18px) saturate(1.2);
+  border-color: var(--border);
   box-shadow: var(--shadow-glass);
 }
 
@@ -139,3 +147,22 @@
     linear-gradient(90deg, var(--map-road) 2px, transparent 2px);
   background-size: 180px 180px, 180px 180px, 45px 45px, 45px 45px;
 }
+
+@utility nav-active {
+  position: relative;
+  color: var(--foreground);
+  & svg { color: var(--foreground); }
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0.125rem;
+    left: 50%;
+    width: 0.375rem;
+    height: 0.375rem;
+    transform: translateX(-50%);
+    border-radius: 9999px;
+    background: var(--primary);
+  }
+}
+
+h1, h2, h3 { font-weight: 600; }
