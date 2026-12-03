@@ -58,22 +58,27 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --shadow-card: 0 1px 2px color-mix(in oklab, var(--background) 55%, transparent), 0 4px 16px -6px color-mix(in oklab, var(--background) 72%, transparent);
+  --shadow-card:
+    0 1px 2px color-mix(in oklab, var(--background) 55%, transparent),
+    0 4px 16px -6px color-mix(in oklab, var(--background) 72%, transparent);
   --shadow-float: 0 10px 30px -8px color-mix(in oklab, var(--primary) 42%, transparent);
-  --shadow-glass: 0 8px 32px -12px color-mix(in oklab, var(--background) 75%, transparent), inset 0 1px 0 color-mix(in oklab, var(--foreground) 5%, transparent);
+  --shadow-glass:
+    0 8px 32px -12px color-mix(in oklab, var(--background) 75%, transparent),
+    inset 0 1px 0 color-mix(in oklab, var(--foreground) 5%, transparent);
 }
 
 :root {
   color-scheme: dark;
   --radius: 0.75rem;
-  --background: oklch(0.11284 0.02662 59.40);
+  --bottom-nav-height: 6rem;
+  --background: oklch(0.11284 0.02662 59.4);
   --foreground: oklch(1 0 0);
   --card: oklch(0.19176 0.01402 34.41);
   --card-foreground: oklch(1 0 0);
   --raised: oklch(0.22872 0.01775 42.86);
   --popover: var(--raised);
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.68490 0.20840 37.57);
+  --primary: oklch(0.6849 0.2084 37.57);
   --primary-dark: oklch(0.43734 0.15007 35.92);
   --primary-foreground: oklch(1 0 0);
   --secondary: var(--raised);
@@ -85,9 +90,9 @@
   --destructive: oklch(0.62557 0.19334 23.03);
   --destructive-foreground: oklch(1 0 0);
   --danger-soft: color-mix(in srgb, var(--destructive) 15%, var(--card));
-  --warning: oklch(0.81650 0.13986 80.10);
+  --warning: oklch(0.8165 0.13986 80.1);
   --warning-soft: color-mix(in srgb, var(--warning) 15%, var(--card));
-  --success: oklch(0.71870 0.14621 157.32);
+  --success: oklch(0.7187 0.14621 157.32);
   --success-soft: color-mix(in srgb, var(--success) 15%, var(--card));
   --star: var(--warning);
   --map: oklch(0.145 0.024 35);
@@ -112,18 +117,52 @@
 }
 
 @layer base {
-  * { border-color: var(--color-border); }
+  * {
+    border-color: var(--color-border);
+  }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
-    background-image: radial-gradient(circle at 88% 0%, color-mix(in srgb, var(--primary) 18%, transparent), transparent 42%);
+    background-image: radial-gradient(
+      circle at 88% 0%,
+      color-mix(in srgb, var(--primary) 18%, transparent),
+      transparent 42%
+    );
     background-attachment: fixed;
   }
-  h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: 0; }
-  input::placeholder, textarea::placeholder { color: var(--color-muted-foreground); opacity: 1; }
-  option { background-color: var(--raised); color: var(--foreground); }
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: 0;
+  }
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-muted-foreground);
+    opacity: 1;
+  }
+  option {
+    background-color: var(--raised);
+    color: var(--foreground);
+  }
+  button,
+  a,
+  [role="button"],
+  select {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+  }
+  input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+  textarea {
+    min-height: 2.75rem;
+  }
 }
 
 @utility glass {
@@ -135,7 +174,9 @@
 
 @utility no-scrollbar {
   scrollbar-width: none;
-  &::-webkit-scrollbar { display: none; }
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @utility map-grid {
@@ -145,13 +186,19 @@
     linear-gradient(90deg, var(--map-road) 6px, transparent 6px),
     linear-gradient(var(--map-road) 2px, transparent 2px),
     linear-gradient(90deg, var(--map-road) 2px, transparent 2px);
-  background-size: 180px 180px, 180px 180px, 45px 45px, 45px 45px;
+  background-size:
+    180px 180px,
+    180px 180px,
+    45px 45px,
+    45px 45px;
 }
 
 @utility nav-active {
   position: relative;
   color: var(--foreground);
-  & svg { color: var(--foreground); }
+  & svg {
+    color: var(--foreground);
+  }
   &::after {
     content: "";
     position: absolute;
@@ -165,4 +212,8 @@
   }
 }
 
-h1, h2, h3 { font-weight: 600; }
+h1,
+h2,
+h3 {
+  font-weight: 600;
+}
