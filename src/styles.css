@@ -179,6 +179,10 @@
   }
 }
 
+@utility chip-fade {
+  mask-image: linear-gradient(to right, var(--foreground) calc(100% - 2rem), transparent);
+}
+
 @utility map-grid {
   background-color: var(--map);
   background-image:

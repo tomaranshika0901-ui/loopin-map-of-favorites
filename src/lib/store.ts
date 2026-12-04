@@ -9,7 +9,7 @@ export type Item = {
   id: string; title: string; category: Category; image: string; description: string; condition: string;
   price: number; deposit: number; ownerId: string; distance: number; rating: number; reviews: number;
   accessories: string[]; area: string; x: number; y: number; blocked: string[]; paused?: boolean;
-  pickup: string; minDays: number; maxDays: number;
+  pickup: string; minDays: number; maxDays: number; images?: string[];
 };
 export type BookingStatus = "pending" | "confirmed" | "declined" | "cancelled" | "in_use" | "returned" | "completed";
 export type Booking = {
@@ -44,7 +44,7 @@ const T = todayISO();
 function seedItems(): Item[] {
   const base = { blocked: [] as string[], pickup: "Pickup near owner's area. Exact spot shared after approval.", minDays: 1, maxDays: 14 };
   return [
-    { ...base, id: "canon", title: "Canon EOS 200D", category: "Electronics", image: u("1516035069371-29a1b244cc32"), description: "24MP DSLR, great for travel and portraits. Lightly used, sensor cleaned recently.", condition: "Like new", price: 300, deposit: 2000, ownerId: "rohan", distance: 1.2, rating: 4.8, reviews: 24, accessories: ["18–55mm lens", "Battery + charger", "32GB SD card", "Camera bag"], area: "Green Park", x: 42, y: 30, blocked: [addDays(T, 10), addDays(T, 11)] },
+    { ...base, id: "canon", title: "Canon EOS 200D", category: "Electronics", image: u("1516035069371-29a1b244cc32"), description: "24MP DSLR, great for travel and portraits. Lightly used, sensor cleaned recently.", condition: "Like new", price: 300, deposit: 2000, ownerId: "rohan", distance: 1.2, rating: 4.8, reviews: 24, accessories: ["18–55mm lens", "Battery + charger", "32GB SD card", "Camera bag"], area: "Green Park", x: 42, y: 30, images: [u("1510127034890-ba27508e9f1c"), u("1502920917128-1aa500764cbd")], blocked: [addDays(T, 10), addDays(T, 11)] },
     { ...base, id: "tent", title: "Camping Tent (3-person)", category: "Outdoor", image: u("1504280390367-361c6d9f38f4"), description: "Waterproof dome tent, sets up in 10 minutes.", condition: "Good", price: 0, deposit: 500, ownerId: "neha", distance: 2.1, rating: 4.7, reviews: 15, accessories: ["Rain fly", "Pegs", "Carry bag"], area: "Hauz Khas", x: 22, y: 18 },
     { ...base, id: "projector", title: "Projector (1080p)", category: "Electronics", image: u("1478720568477-152d9b164e26"), description: "Full HD projector, perfect for movie nights. HDMI + USB.", condition: "Very good", price: 500, deposit: 3000, ownerId: "arjun", distance: 1.8, rating: 4.9, reviews: 31, accessories: ["HDMI cable", "Remote", "Power cable"], area: "Saket", x: 78, y: 45 },
     { ...base, id: "drill", title: "Cordless Drill", category: "Tools", image: u("1504148455328-c376907d081c"), description: "18V drill with two batteries and a bit set.", condition: "Good", price: 150, deposit: 1000, ownerId: "kabir", distance: 0.8, rating: 4.6, reviews: 11, accessories: ["2 batteries", "Charger", "Bit set"], area: "SDA", x: 70, y: 28 },

@@ -20,7 +20,8 @@ import {
 } from "@/components/loopin";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES, unavailableFor, useStore, type Category } from "@/lib/store";
-import { todayISO } from "@/lib/logic";
+import { formatDistance } from "@/lib/filters";
+import { inr, todayISO } from "@/lib/logic";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/map")({
@@ -79,38 +80,39 @@ function MapPage() {
           </div>
           <button
             onClick={() => setView(view === "map" ? "list" : "map")}
-            className="glass grid size-12 shrink-0 place-items-center rounded-full border"
-            aria-label="Toggle view"
+            className="glass flex min-h-12 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold"
+            aria-label={view === "map" ? "Show list" : "Show map"}
           >
             {view === "map" ? <List className="size-5" /> : <MapIcon className="size-5" />}
+            {view === "map" ? "List" : "Map"}
           </button>
         </div>
         <DistanceChips value={radius} onChange={setRadius} />
-        <div className="no-scrollbar flex gap-2 overflow-x-auto">
-          <Chip on={freeOnly} onClick={() => setFreeOnly(!freeOnly)}>
-            Free only
-          </Chip>
-          <Chip on={availToday} onClick={() => setAvailToday(!availToday)}>
-            Available today
-          </Chip>
-          <select
-            value={cat}
-            onChange={(e) => setCat(e.target.value as Category | "All")}
-            className="glass min-h-11 rounded-full border px-3 text-xs font-medium"
-            aria-label="Category"
-          >
-            <option>All</option>
-            {CATEGORIES.map((c) => (
-              <option key={c}>{c}</option>
-            ))}
-          </select>
+        <div className="chip-fade">
+          <div className="no-scrollbar flex gap-2 overflow-x-auto pr-8">
+            <Chip on={freeOnly} onClick={() => setFreeOnly(!freeOnly)}>
+              Free only
+            </Chip>
+            <Chip on={availToday} onClick={() => setAvailToday(!availToday)}>
+              Today
+            </Chip>
+            <select
+              value={cat}
+              onChange={(e) => setCat(e.target.value as Category | "All")}
+              className="glass min-h-11 shrink-0 rounded-full border px-3 text-xs font-medium"
+              aria-label="Category"
+            >
+              <option>All</option>
+              {CATEGORIES.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          </div>
         </div>
       </div>
 
       {view === "map" ? (
         <div className="map-grid relative mx-4 h-[460px] overflow-hidden rounded-3xl border">
-          <div className="absolute left-[8%] top-[60%] h-24 w-32 rounded-3xl bg-map-park" />
-          <div className="absolute right-[10%] top-[8%] h-20 w-28 rounded-3xl bg-map-park" />
           <span className="absolute left-[30%] top-[38%] text-xs font-medium text-muted-foreground">
             Green Park
           </span>
@@ -124,29 +126,37 @@ function MapPage() {
             className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary/10 ring-1 ring-primary/30 transition-all"
             style={{ width: `${ring}%`, aspectRatio: "1" }}
           />
+          <span className="glass absolute left-3 top-3 z-10 rounded-full border px-3 py-1.5 text-xs font-semibold">
+            {formatDistance(radius)} from you
+          </span>
           <div className="absolute left-1/2 top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-chart-5 ring-4 ring-card" />
           {items.map((i) => (
             <button
               key={i.id}
               onClick={() => setSel(i.id)}
               className="absolute -translate-x-1/2 -translate-y-full transition"
-              style={{ left: `${i.x}%`, top: `${i.y}%` }}
-              aria-label={i.title}
+              style={{ left: `clamp(4rem, ${i.x}%, calc(100% - 4rem))`, top: `${i.y}%` }}
+              aria-label={`${i.title}, ${i.price === 0 ? "Free" : `${inr(i.price)} per day`}`}
             >
               <span
                 className={cn(
-                  "block size-14 overflow-hidden rounded-full border-4 bg-card ring-2 ring-primary/40",
+                  "relative flex items-center rounded-full border-2 bg-card p-1 shadow-card ring-2 ring-primary/40",
                   sel === i.id ? "scale-110 border-primary ring-4 ring-primary/50" : "border-card",
                 )}
               >
-                <Img src={i.image} alt="" className="size-full" />
+                <span className="block size-12 shrink-0 overflow-hidden rounded-full">
+                  <Img src={i.image} alt="" className="size-full" />
+                </span>
+                <span className="px-2 text-xs font-bold whitespace-nowrap">
+                  {i.price === 0 ? "Free" : inr(i.price)}
+                </span>
+                <span
+                  className={cn(
+                    "absolute -bottom-1 left-5 block size-3 rotate-45",
+                    sel === i.id ? "bg-primary" : "bg-primary/70",
+                  )}
+                />
               </span>
-              <span
-                className={cn(
-                  "mx-auto -mt-1 block size-3 rotate-45",
-                  sel === i.id ? "bg-primary" : "bg-primary/70",
-                )}
-              />
             </button>
           ))}
           <button
@@ -175,7 +185,7 @@ function MapPage() {
       )}
 
       {view === "map" && item && (
-        <div className="glass mx-4 mt-3 rounded-3xl border p-4">
+        <div className="glass fixed bottom-[calc(var(--bottom-nav-height)+16px)] left-1/2 z-20 w-[calc(100%-2rem)] max-w-[26rem] -translate-x-1/2 rounded-3xl border p-4">
           <Link to="/item/$id" params={{ id: item.id }} className="flex gap-3">
             <div className="relative">
               <Img src={item.image} alt={item.title} className="size-24 rounded-2xl" />

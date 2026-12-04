@@ -23,7 +23,7 @@ function Messages() {
     <Shell>
       <TopBar title="Messages" />
       <div className="space-y-2 px-4">
-        {threads.length === 0 && <Empty title="No conversations" text="Chats start when you send or receive a request." />}
+        {threads.length === 0 && <Empty title="No conversations" text="Messages start when you send or receive a request." />}
         {threads.map(({ b, item, last }) => {
           const other = userOf(item.ownerId === "me" ? b.borrowerId : item.ownerId);
           return (

@@ -5,4 +5,7 @@
 - [x] Move Explore filters into a bottom sheet with removable active-filter chips and result counts.
 - [x] Share the 500 m / 1 km / 3 km / 5 km / 10 km distance chips across Explore, Map, and Post a request.
 - [x] Add descriptive empty results with all three requested recovery actions.
-- [x] Test the rules and verify the primary interactions in the browser.
+- [x] Add priced map pins, fading filter chips, radius labeling, and a navigation-safe selected card.
+- [x] Rebuild item details with a swipe gallery, complete owner card, ordered sections, and sticky availability action.
+- [x] Apply Message wording and sentence case to the affected controls.
+- [x] Verify map, borrowed-item, and own-listing behavior in the browser.

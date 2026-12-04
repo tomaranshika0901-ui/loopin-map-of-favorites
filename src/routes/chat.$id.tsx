@@ -9,9 +9,9 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/chat/$id")({
   head: () => ({
     meta: [
-      { title: "Chat — Loopin" },
+      { title: "Message — Loopin" },
       { name: "description", content: "Plan pickup and return with your neighbour." },
-      { property: "og:title", content: "Chat — Loopin" },
+      { property: "og:title", content: "Message — Loopin" },
       { property: "og:description", content: "Plan pickup and return with your neighbour." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -31,7 +31,7 @@ function Chat() {
   const item = b && s.items.find((i) => i.id === b.itemId);
   const msgs = s.threads[id] ?? [];
   useEffect(() => end.current?.scrollIntoView({ behavior: "smooth" }), [msgs.length]);
-  if (!b || !item) return <Shell><TopBar title="Chat" /></Shell>;
+  if (!b || !item) return <Shell><TopBar title="Message" /></Shell>;
   const otherId = item.ownerId === "me" ? b.borrowerId : item.ownerId;
   const other = userOf(otherId);
   const send = () => {

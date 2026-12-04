@@ -102,7 +102,7 @@ function BookingPage() {
             l="Handover"
             r={
               ["confirmed", "in_use"].includes(b.status)
-                ? (b.meetPoint ?? "Agree in chat")
+                ? (b.meetPoint ?? "Agree in messages")
                 : `${item.area} (exact spot shared after approval)`
             }
           />

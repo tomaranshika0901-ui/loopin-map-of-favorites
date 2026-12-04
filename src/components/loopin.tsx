@@ -62,7 +62,7 @@ function BottomNav() {
             >
               <PackageOpen className="size-6 text-primary" />
               <div>
-                <p className="font-semibold">List an Item</p>
+                <p className="font-semibold">List an item</p>
                 <p className="text-xs text-muted-foreground">Lend or rent something you own</p>
               </div>
             </Link>
@@ -73,7 +73,7 @@ function BottomNav() {
             >
               <MessageCircle className="size-6 text-primary" />
               <div>
-                <p className="font-semibold">Post What You Need</p>
+                <p className="font-semibold">Post what you need</p>
                 <p className="text-xs text-muted-foreground">Let neighbours offer their items</p>
               </div>
             </Link>
