@@ -23,7 +23,7 @@ import {
   type Item,
 } from "@/lib/store";
 import { DISTANCE_OPTIONS, formatDistance } from "@/lib/filters";
-import { inr } from "@/lib/logic";
+import { fmtCompactRange, inr } from "@/lib/logic";
 import { cn } from "@/lib/utils";
 
 export function Shell({ children, nav = true }: { children: ReactNode; nav?: boolean }) {

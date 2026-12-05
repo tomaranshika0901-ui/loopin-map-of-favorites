@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fmtDateRange, priceBreakdown, rangeIsFree, rangesOverlap, rentalDays } from "@/lib/logic";
+import { fmtCompactRange, fmtDateRange, formatOfferCount, priceBreakdown, rangeIsFree, rangesOverlap, rentalDays } from "@/lib/logic";
 
 describe("booking rules", () => {
   it("counts 22→25 as 3 rental days", () => {

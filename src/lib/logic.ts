@@ -45,4 +45,12 @@ export const fmtDateRange = (start: string, end: string) =>
   `${fmtDate(start).replace(",", "")} – ${fmtDate(end).replace(",", "")}`;
 export const fmtShort = (s: string) =>
   parseISO(s).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+export const fmtCompactRange = (start: string, end: string) => {
+  if (start === end) return fmtShort(start);
+  const sameMonth = start.slice(0, 7) === end.slice(0, 7);
+  return sameMonth
+    ? `${Number(start.slice(8))}–${fmtShort(end)}`
+    : `${fmtShort(start)}–${fmtShort(end)}`;
+};
+export const formatOfferCount = (count: number) => `${count} offer${count === 1 ? "" : "s"}`;
 export const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;

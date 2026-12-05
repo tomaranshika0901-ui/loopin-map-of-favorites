@@ -3,7 +3,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Empty, Img, PriceTag, Rating, Shell, TopBar, inputCls } from "@/components/loopin";
 import { Button } from "@/components/ui/button";
-import { fmtShort, inr, rangeIsFree } from "@/lib/logic";
+import { fmtCompactRange, formatOfferCount, inr, rangeIsFree } from "@/lib/logic";
 import { actions, unavailableFor, userOf, useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/requests/$id")({

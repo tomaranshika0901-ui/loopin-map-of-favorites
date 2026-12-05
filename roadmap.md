@@ -13,3 +13,8 @@
 - [x] Add the labelled booking tracker, matching price card, and exact date range format.
 - [x] Confirm request cancellation and move simulated owner decisions into Prototype controls.
 - [x] Verify both booking screens and their interactions in the browser.
+- [ ] Fit Borrowing, Lending, Requests, and Past tabs on one row and move the booking calendar into a dialog.
+- [ ] Use compact date ranges throughout My Activity.
+- [ ] Add complete lending request cards and an accepted-booking Upcoming state with pickup details.
+- [ ] Correct offer plurals and connect Requests to neighbour offer cards with Accept offer actions.
+- [ ] Verify the activity tabs, calendar, lending acceptance, and offer flow in the browser.

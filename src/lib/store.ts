@@ -34,7 +34,7 @@ const USER_LIST: Record<string, User> = {
   rohan: { id: "rohan", name: "Rohan S.", avatar: av(12), rating: 4.8, reviews: 24, verified: true, area: "Green Park" },
   neha: { id: "neha", name: "Neha K.", avatar: av(45), rating: 4.7, reviews: 18, verified: true, area: "Hauz Khas" },
   arjun: { id: "arjun", name: "Arjun M.", avatar: av(33), rating: 4.9, reviews: 31, verified: true, area: "Saket" },
-  priya: { id: "priya", name: "Priya R.", avatar: av(32), rating: 4.6, reviews: 9, verified: false, area: "Malviya Nagar" },
+  priya: { id: "priya", name: "Priya R.", avatar: av(32), rating: 4.6, reviews: 9, verified: true, area: "Malviya Nagar" },
   kabir: { id: "kabir", name: "Kabir D.", avatar: av(15), rating: 4.5, reviews: 7, verified: true, area: "SDA" },
 };
 
