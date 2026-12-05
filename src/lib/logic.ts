@@ -30,7 +30,8 @@ export function priceBreakdown(pricePerDay: number, deposit: number, start: stri
   return { days, subtotal, fee, deposit, total: subtotal + fee + deposit };
 }
 
-export const rangesOverlap = (aS: string, aE: string, bS: string, bE: string) => aS <= bE && bS <= aE;
+export const rangesOverlap = (aS: string, aE: string, bS: string, bE: string) =>
+  aS <= bE && bS <= aE;
 
 export const RESERVING = ["confirmed", "in_use"] as const;
 
@@ -40,5 +41,8 @@ export function rangeIsFree(start: string, end: string, unavailable: Set<string>
 
 export const fmtDate = (s: string) =>
   parseISO(s).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
-export const fmtShort = (s: string) => parseISO(s).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+export const fmtDateRange = (start: string, end: string) =>
+  `${fmtDate(start).replace(",", "")} – ${fmtDate(end).replace(",", "")}`;
+export const fmtShort = (s: string) =>
+  parseISO(s).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
 export const inr = (n: number) => `₹${n.toLocaleString("en-IN")}`;

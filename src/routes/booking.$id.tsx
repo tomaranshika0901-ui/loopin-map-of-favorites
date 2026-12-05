@@ -1,21 +1,40 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   CalendarDays,
+  Check,
   CheckCircle2,
   Clock,
   MapPin,
   MessageSquare,
+  MoreHorizontal,
   Navigation,
-  ShieldCheck,
   Star,
   Flag,
   PartyPopper,
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { BookingPrice } from "@/components/BookingPrice";
 import { Img, Shell, StatusBadge, TopBar, inputCls } from "@/components/loopin";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { addDays, daysBetween, fmtDate, inr, todayISO } from "@/lib/logic";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { addDays, daysBetween, fmtDate, fmtDateRange, inr, todayISO } from "@/lib/logic";
 import { actions, userOf, useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -34,6 +53,7 @@ export const Route = createFileRoute("/booking/$id")({
 });
 
 const STEPS = ["pending", "confirmed", "in_use", "returned", "completed"] as const;
+const STEP_LABELS = ["Requested", "Approved", "Picked up", "Returned", "Deposit back"];
 
 function BookingPage() {
   const { id } = Route.useParams();
@@ -54,7 +74,35 @@ function BookingPage() {
 
   return (
     <Shell nav={false}>
-      <TopBar title={asOwner ? "Incoming request" : "My booking"} />
+      <TopBar
+        title={asOwner ? "Incoming request" : "My booking"}
+        right={
+          b.status === "pending" && !asOwner ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" aria-label="Prototype controls">
+                  <MoreHorizontal />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2">
+                <DropdownMenuLabel>Prototype controls</DropdownMenuLabel>
+                <DropdownMenuItem
+                  className="min-h-11 rounded-xl"
+                  onSelect={() => run(actions.decide(b.id, true), `${other.name} accepted (demo)`)}
+                >
+                  Owner accepts
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  className="min-h-11 rounded-xl"
+                  onSelect={() => run(actions.decide(b.id, false), `${other.name} declined (demo)`)}
+                >
+                  Owner declines
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : undefined
+        }
+      />
       <div className="space-y-4 px-4 pb-6">
         {b.status === "confirmed" && !asOwner && (
           <div className="rounded-3xl bg-secondary p-5 text-center">
@@ -77,25 +125,47 @@ function BookingPage() {
         </Link>
 
         {stepIdx >= 0 && (
-          <div className="flex items-center gap-1">
+          <ol className="flex px-1" aria-label="Booking progress">
             {STEPS.map((st, i) => (
-              <div
+              <li
                 key={st}
-                className={cn(
-                  "h-1.5 flex-1 rounded-full",
-                  i <= stepIdx ? "bg-primary" : "bg-border",
+                aria-current={i === stepIdx ? "step" : undefined}
+                className="relative flex min-w-0 flex-1 flex-col items-center gap-2 text-center"
+              >
+                {i > 0 && (
+                  <span
+                    className={cn(
+                      "absolute right-1/2 top-3.5 h-0.5 w-full",
+                      i <= stepIdx ? "bg-primary" : "bg-border",
+                    )}
+                  />
                 )}
-              />
+                <span
+                  className={cn(
+                    "relative z-10 grid size-7 place-items-center rounded-full border text-xs font-bold",
+                    i < stepIdx && "border-primary bg-primary text-primary-foreground",
+                    i === stepIdx &&
+                      "border-primary bg-primary text-primary-foreground ring-4 ring-primary/15",
+                    i > stepIdx && "border-border bg-card text-muted-foreground",
+                  )}
+                >
+                  {i < stepIdx ? <Check className="size-4" aria-label="Completed" /> : i + 1}
+                </span>
+                <span
+                  className={cn(
+                    "text-[10px] font-semibold leading-tight",
+                    i === stepIdx ? "text-primary" : "text-muted-foreground",
+                  )}
+                >
+                  {STEP_LABELS[i]}
+                </span>
+              </li>
             ))}
-          </div>
+          </ol>
         )}
 
         <div className="divide-y rounded-2xl border glass text-sm">
-          <Line
-            icon={CalendarDays}
-            l="Dates"
-            r={`${fmtDate(b.start)} → ${fmtDate(b.end)} (${Math.max(1, daysBetween(b.start, b.end))} days)`}
-          />
+          <Line icon={CalendarDays} l="Dates" r={fmtDateRange(b.start, b.end)} />
           <Line icon={Clock} l="Pickup / return" r={`${b.pickupTime} / ${b.returnTime}`} />
           <Line
             icon={MapPin}
@@ -106,12 +176,9 @@ function BookingPage() {
                 : `${item.area} (exact spot shared after approval)`
             }
           />
-          <Line
-            icon={ShieldCheck}
-            l="Total"
-            r={`${inr(b.total)} incl. ${inr(item.deposit)} deposit`}
-          />
         </div>
+
+        <BookingPrice pricePerDay={item.price} deposit={item.deposit} start={b.start} end={b.end} />
 
         <div className="flex items-center gap-3 rounded-2xl border glass p-3">
           <img src={other.avatar} alt="" className="size-11 rounded-full" />
@@ -148,35 +215,33 @@ function BookingPage() {
           </div>
         )}
         {b.status === "pending" && !asOwner && (
-          <div className="space-y-2 rounded-2xl bg-warning-soft p-4 text-sm">
+          <div className="space-y-3 rounded-2xl bg-warning-soft p-4 text-sm">
             <p className="font-semibold text-warning">Waiting for {other.name} to respond</p>
             <p className="text-muted-foreground">You won't be charged until the owner accepts.</p>
-            <div className="flex flex-wrap gap-2 pt-1">
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  actions.cancel(b.id);
-                  toast("Request cancelled");
-                }}
-              >
-                Cancel request
-              </Button>
-              <Button
-                size="sm"
-                variant="secondary"
-                onClick={() => run(actions.decide(b.id, true), `${other.name} accepted (demo)`)}
-              >
-                Demo: owner accepts
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => run(actions.decide(b.id, false), `${other.name} declined (demo)`)}
-              >
-                Demo: owner declines
-              </Button>
-            </div>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button size="sm" variant="outline">
+                  Cancel request
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent className="w-[calc(100%-2rem)] max-w-sm">
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Cancel this request?</AlertDialogTitle>
+                  <AlertDialogDescription>{other.name} will be notified.</AlertDialogDescription>
+                </AlertDialogHeader>
+                <div className="grid grid-cols-2 gap-2">
+                  <AlertDialogCancel className="mt-0">Keep request</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={() => {
+                      actions.cancel(b.id);
+                      toast("Request cancelled");
+                    }}
+                  >
+                    Cancel request
+                  </AlertDialogAction>
+                </div>
+              </AlertDialogContent>
+            </AlertDialog>
           </div>
         )}
 

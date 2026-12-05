@@ -9,3 +9,7 @@
 - [x] Rebuild item details with a swipe gallery, complete owner card, ordered sections, and sticky availability action.
 - [x] Apply Message wording and sentence case to the affected controls.
 - [x] Verify map, borrowed-item, and own-listing behavior in the browser.
+- [x] Add time-period chips and an always-visible calculated price card to date selection.
+- [x] Add the labelled booking tracker, matching price card, and exact date range format.
+- [x] Confirm request cancellation and move simulated owner decisions into Prototype controls.
+- [x] Verify both booking screens and their interactions in the browser.
