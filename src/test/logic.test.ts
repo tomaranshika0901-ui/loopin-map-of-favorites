@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { fmtCompactRange, fmtDateRange, formatOfferCount, priceBreakdown, rangeIsFree, rangesOverlap, rentalDays } from "@/lib/logic";
+import {
+  fmtCompactRange,
+  fmtDateRange,
+  formatOfferCount,
+  priceBreakdown,
+  rangeIsFree,
+  rangesOverlap,
+  rentalDays,
+} from "@/lib/logic";
 
 describe("booking rules", () => {
   it("counts 22→25 as 3 rental days", () => {
@@ -15,6 +23,15 @@ describe("booking rules", () => {
   });
   it("formats booking dates without commas and with an en dash", () => {
     expect(fmtDateRange("2026-12-18", "2026-12-25")).toBe("Fri 18 Dec – Fri 25 Dec");
+  });
+  it("formats activity dates as compact ranges", () => {
+    expect(fmtCompactRange("2026-12-07", "2026-12-10")).toBe("7–10 Dec");
+    expect(fmtCompactRange("2026-12-30", "2027-01-02")).toBe("30 Dec–2 Jan");
+    expect(fmtCompactRange("2026-12-07", "2026-12-07")).toBe("7 Dec");
+  });
+  it("uses singular and plural offer labels", () => {
+    expect(formatOfferCount(1)).toBe("1 offer");
+    expect(formatOfferCount(2)).toBe("2 offers");
   });
   it("free items charge no rental or fee, only deposit", () => {
     const p = priceBreakdown(0, 500, "2026-11-01", "2026-11-03");

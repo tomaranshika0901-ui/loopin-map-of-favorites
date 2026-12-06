@@ -280,8 +280,7 @@ export function BookingRow({ b }: { b: Booking }) {
       <div className="min-w-0 flex-1 space-y-1">
         <p className="truncate text-sm font-semibold">{item.title}</p>
         <p className="text-xs text-muted-foreground">
-          {b.borrowerId === "me" ? "From" : "To"} {other?.name} · {b.start.slice(5)} →{" "}
-          {b.end.slice(5)}
+          {b.borrowerId === "me" ? "From" : "To"} {other?.name} · {fmtCompactRange(b.start, b.end)}
         </p>
         <StatusBadge status={b.status} />
       </div>

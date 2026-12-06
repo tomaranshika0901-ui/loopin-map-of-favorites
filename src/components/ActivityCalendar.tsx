@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { BookingRow, Img } from "@/components/loopin";
@@ -135,9 +134,6 @@ export function ActivityCalendar({
       <p className="text-center text-xs text-muted-foreground">
         Tap a highlighted day to see its bookings.
       </p>
-      <Link to="/activity" className="hidden" aria-hidden="true" tabIndex={-1}>
-        My Activity
-      </Link>
     </div>
   );
 }
