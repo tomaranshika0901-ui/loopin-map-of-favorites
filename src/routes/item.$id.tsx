@@ -7,13 +7,15 @@ import {
   MapPin,
   MessageSquare,
   Pause,
+  Pencil,
   Play,
   ShieldCheck,
   Package,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect } from "react";
 import { toast } from "sonner";
 import { AvailabilityCalendar } from "@/components/AvailabilityCalendar";
+import { ItemPhotoGallery } from "@/components/ItemPhotoGallery";
 import {
   Img,
   ItemCard,
@@ -93,7 +95,7 @@ function ItemPage() {
   return (
     <Shell nav={false}>
       <TopBar title={item.title} right={mine ? null : <WishButton id={item.id} />} />
-      <PhotoGallery
+      <ItemPhotoGallery
         title={item.title}
         photos={[item.image, ...(item.images ?? GALLERY_PHOTOS[item.id] ?? [])]}
       />
@@ -159,6 +161,11 @@ function ItemPage() {
                   <Pause /> Pause listing
                 </>
               )}
+            </Button>
+            <Button asChild variant="outline" size="lg" className="w-full">
+              <Link to="/list-item" search={{ edit: item.id }}>
+                <Pencil /> Edit listing
+              </Link>
             </Button>
             <h2 className="pt-2 font-bold">Requests & bookings</h2>
             {incoming.length ? (
@@ -256,59 +263,6 @@ function ItemPage() {
         </div>
       )}
     </Shell>
-  );
-}
-
-function PhotoGallery({ title, photos }: { title: string; photos: string[] }) {
-  const [active, setActive] = useState(0);
-  const scroller = useRef<HTMLDivElement>(null);
-  const showPhoto = (index: number) => {
-    const element = scroller.current;
-    if (!element) return;
-    element.scrollTo({ left: element.clientWidth * index, behavior: "smooth" });
-  };
-
-  return (
-    <div className="relative mx-4 mt-4">
-      <div
-        ref={scroller}
-        onScroll={(e) => {
-          const element = e.currentTarget;
-          if (element.clientWidth) setActive(Math.round(element.scrollLeft / element.clientWidth));
-        }}
-        className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto rounded-3xl"
-        aria-label={`${title} photo gallery`}
-      >
-        {photos.map((photo, index) => (
-          <div key={`${photo}-${index}`} className="w-full shrink-0 snap-center">
-            <Img
-              src={photo}
-              alt={`${title}, photo ${index + 1}`}
-              className="aspect-[4/3] w-full rounded-3xl"
-            />
-          </div>
-        ))}
-      </div>
-      <div className="absolute inset-x-0 bottom-0 flex justify-center" aria-label="Choose a photo">
-        {photos.map((_, index) => (
-          <button
-            key={index}
-            type="button"
-            onClick={() => showPhoto(index)}
-            className="grid size-11 place-items-center rounded-full"
-            aria-label={`Show photo ${index + 1}`}
-            aria-current={active === index}
-          >
-            <span
-              className={cn(
-                "h-2 rounded-full bg-card shadow-card transition-all",
-                active === index ? "w-5 bg-primary" : "w-2",
-              )}
-            />
-          </button>
-        ))}
-      </div>
-    </div>
   );
 }
 
