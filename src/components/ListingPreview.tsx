@@ -1,11 +1,28 @@
-import { BadgeCheck, ChevronDown, Clock3, MapPin, Package, ShieldCheck, Star } from "lucide-react";
+import {
+  BadgeCheck,
+  CalendarDays,
+  ChevronDown,
+  Clock3,
+  MapPin,
+  Package,
+  ShieldCheck,
+  MessageSquare,
+} from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { ItemPhotoGallery } from "@/components/ItemPhotoGallery";
-import { Img, PriceTag, Rating } from "@/components/loopin";
+import { Img, ItemCard, PriceTag, Rating } from "@/components/loopin";
 import { inr } from "@/lib/logic";
-import { userOf, type Item } from "@/lib/store";
+import { userOf, useStore, type Item } from "@/lib/store";
 
-export function ListingPreview({ item }: { item: Item }) {
-  const owner = userOf("me");
+export function ListingPreview({ item, preview = false }: { item: Item; preview?: boolean }) {
+  const owner = userOf(item.ownerId);
+  const state = useStore();
+  const alternatives = state.items.filter(
+    (candidate) =>
+      candidate.category === item.category && candidate.id !== item.id && !candidate.paused,
+  );
   const photos = [item.image, ...(item.images ?? [])];
 
   return (
@@ -24,14 +41,14 @@ export function ListingPreview({ item }: { item: Item }) {
           </div>
           <div className="flex items-center justify-between gap-3">
             <PriceTag price={item.price} className="text-base" />
-            <Rating value={0} />
+            <Rating value={item.rating} count={item.reviews} />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <InfoTile label="Refundable deposit" value={inr(item.deposit)} />
             <InfoTile label="Rental duration" value={`${item.minDays}–${item.maxDays} days`} />
           </div>
           <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-            <MapPin className="size-4 text-primary" /> Nearby · {item.area}
+            <MapPin className="size-4 text-primary" /> {item.distance} km away · {item.area}
           </p>
           <p className="text-sm leading-relaxed text-muted-foreground">{item.description}</p>
         </section>
@@ -55,6 +72,13 @@ export function ListingPreview({ item }: { item: Item }) {
           <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Clock3 className="size-4 text-primary" /> Usually replies within 1 hr
           </p>
+          <Button
+            variant="outline"
+            className="w-full"
+            onClick={() => toast("Messaging opens once you send a request.")}
+          >
+            <MessageSquare /> Message
+          </Button>
         </section>
 
         {item.accessories.length > 0 && (
@@ -80,9 +104,38 @@ export function ListingPreview({ item }: { item: Item }) {
             <li>Deposit refunded within 48 h after a successful return.</li>
           </ul>
         </details>
-        <p className="flex items-center justify-center gap-1 text-xs text-muted-foreground">
-          <Star className="size-3.5 text-primary" /> This is how borrowers will see your listing.
-        </p>
+        {alternatives.length > 0 && (
+          <section className="space-y-3">
+            <h2 className="font-semibold">Similar items nearby</h2>
+            <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4">
+              {alternatives.map((candidate) => (
+                <ItemCard key={candidate.id} item={candidate} />
+              ))}
+            </div>
+          </section>
+        )}
+      </div>
+      <div className="glass sticky bottom-0 z-10 flex items-center gap-3 border-t p-4">
+        <div className="flex-1">
+          <p className="text-lg font-bold">
+            {item.price ? inr(item.price) : "Free"}
+            <span className="text-sm font-normal text-muted-foreground">
+              {item.price ? " / day" : " to borrow"}
+            </span>
+          </p>
+          <p className="text-xs text-muted-foreground">+ {inr(item.deposit)} deposit</p>
+        </div>
+        {preview ? (
+          <Button size="lg" disabled>
+            <CalendarDays /> Check availability
+          </Button>
+        ) : (
+          <Button asChild size="lg" disabled={item.paused}>
+            <Link to="/book/$id" params={{ id: item.id }}>
+              <CalendarDays /> Check availability
+            </Link>
+          </Button>
+        )}
       </div>
     </div>
   );

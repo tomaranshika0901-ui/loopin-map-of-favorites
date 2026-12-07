@@ -18,8 +18,8 @@
 - [x] Add complete lending request cards and an accepted-booking Upcoming state with pickup details.
 - [x] Correct offer plurals and connect Requests to neighbour offer cards with Accept offer actions.
 - [x] Verify the activity tabs, calendar, lending acceptance, and offer flow in the browser.
-- [ ] Rebuild List an item as three labelled, field-validated steps with required real photo uploads.
-- [ ] Add pricing cards, rental suggestions, day steppers, accessory chips, and public-place or map pickup selection.
-- [ ] Add a borrower-style preview with Edit and Publish listing actions, preserving all uploaded photos.
-- [ ] Add functional owner Edit listing controls alongside availability and pause controls.
-- [ ] Test validation rules and verify the complete create, preview, publish, and edit flow on mobile.
+- [x] Rebuild List an item as three labelled, field-validated steps with required real photo uploads.
+- [x] Add pricing cards, rental suggestions, day steppers, accessory chips, and public-place or map pickup selection.
+- [x] Add a borrower-style preview with Edit and Publish listing actions, preserving all uploaded photos.
+- [x] Add functional owner Edit listing controls alongside availability and pause controls.
+- [x] Test validation rules and verify the complete create, preview, publish, and edit flow on mobile.

@@ -15,6 +15,7 @@ import {
 import { useEffect } from "react";
 import { toast } from "sonner";
 import { AvailabilityCalendar } from "@/components/AvailabilityCalendar";
+import { ListingPreview } from "@/components/ListingPreview";
 import { ItemPhotoGallery } from "@/components/ItemPhotoGallery";
 import {
   Img,
@@ -29,7 +30,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { inr, rangeDates } from "@/lib/logic";
 import { actions, pendingFor, userOf, useStore } from "@/lib/store";
-import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/item/$id")({
   head: () => ({
@@ -91,6 +91,14 @@ function ItemPage() {
   const incoming = s.bookings.filter(
     (b) => b.itemId === item.id && !["declined", "cancelled", "completed"].includes(b.status),
   );
+
+  if (!mine)
+    return (
+      <Shell nav={false}>
+        <TopBar title={item.title} right={<WishButton id={item.id} />} />
+        <ListingPreview item={{ ...item, images: item.images ?? GALLERY_PHOTOS[item.id] ?? [] }} />
+      </Shell>
+    );
 
   return (
     <Shell nav={false}>

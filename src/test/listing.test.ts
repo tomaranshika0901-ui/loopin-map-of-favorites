@@ -19,9 +19,31 @@ describe("listing validation", () => {
     expect(detailsSchema.safeParse(details).success).toBe(true);
   });
 
-  it("requires a 3-character title and 10-character description", () => {
+  it("allows up to 5 uploaded photos and rejects 6", () => {
+    expect(detailsSchema.safeParse({ ...details, photos: Array(5).fill(photo) }).success).toBe(
+      true,
+    );
+    expect(detailsSchema.safeParse({ ...details, photos: Array(6).fill(photo) }).success).toBe(
+      false,
+    );
+  });
+
+  it("requires a 3-character title", () => {
     expect(detailsSchema.safeParse({ ...details, title: "Ab" }).success).toBe(false);
+    expect(detailsSchema.safeParse({ ...details, title: "Abc" }).success).toBe(true);
+  });
+
+  it("requires a 10-character description", () => {
     expect(detailsSchema.safeParse({ ...details, description: "Too short" }).success).toBe(false);
+    expect(detailsSchema.safeParse({ ...details, description: "0123456789" }).success).toBe(true);
+  });
+
+  it("requires a category and one of New, Like new, Good or Fair", () => {
+    expect(detailsSchema.safeParse({ ...details, category: "" }).success).toBe(false);
+    expect(detailsSchema.safeParse({ ...details, condition: "" }).success).toBe(false);
+    for (const condition of ["New", "Like new", "Good", "Fair"]) {
+      expect(detailsSchema.safeParse({ ...details, condition }).success).toBe(true);
+    }
   });
 
   it("requires a positive daily price only for paid rentals", () => {

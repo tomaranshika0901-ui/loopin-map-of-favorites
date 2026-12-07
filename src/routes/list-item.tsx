@@ -20,9 +20,8 @@ import { actions, CATEGORIES, useStore, type Category, type Item } from "@/lib/s
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/list-item")({
-  validateSearch: (search: Record<string, unknown>) => ({
-    edit: typeof search.edit === "string" ? search.edit : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { edit?: string } =>
+    typeof search["edit"] === "string" ? { edit: search["edit"] } : {},
   head: () => ({
     meta: [
       { title: "List an item — Loopin" },
@@ -137,9 +136,13 @@ function ListItem() {
       setPhotoError("Use JPG, PNG, WEBP or GIF images under 2 MB.");
     else setPhotoError("");
     if (!valid.length) return;
-    const photos = await Promise.all(valid.map(readImage));
-    setForm((current) => ({ ...current, photos: [...current.photos, ...photos].slice(0, 5) }));
-    setTouched((current) => ({ ...current, photos: true }));
+    try {
+      const photos = await Promise.all(valid.map(readImage));
+      setForm((current) => ({ ...current, photos: [...current.photos, ...photos].slice(0, 5) }));
+      setTouched((current) => ({ ...current, photos: true }));
+    } catch {
+      setPhotoError("This photo could not be opened. Choose another image.");
+    }
   };
 
   const addAccessory = () => {
@@ -161,12 +164,14 @@ function ListItem() {
       return;
     }
     const data = result.data;
+    const cover = data.photos[0];
+    if (!cover) return;
     const values = {
       title: data.title,
       category: data.category,
       description: data.description,
       condition: data.condition,
-      image: data.photos[0]!,
+      image: cover,
       images: data.photos.slice(1),
       price: data.free ? 0 : data.price,
       deposit: data.deposit,
@@ -187,31 +192,32 @@ function ListItem() {
     nav({ to: "/item/$id", params: { id } });
   };
 
-  const previewItem: Item | null = parsed.success
-    ? {
-        id: "preview",
-        ownerId: "me",
-        title: parsed.data.title,
-        category: parsed.data.category,
-        description: parsed.data.description,
-        condition: parsed.data.condition,
-        image: parsed.data.photos[0]!,
-        images: parsed.data.photos.slice(1),
-        price: parsed.data.free ? 0 : parsed.data.price,
-        deposit: parsed.data.deposit,
-        accessories: parsed.data.accessories,
-        area: "Green Park",
-        pickup: `${parsed.data.pickup}. Exact spot shared after approval.`,
-        minDays: parsed.data.minDays,
-        maxDays: parsed.data.maxDays,
-        distance: 0,
-        rating: 0,
-        reviews: 0,
-        x: 50,
-        y: 50,
-        blocked: [],
-      }
-    : null;
+  const previewItem: Item | null =
+    parsed.success && parsed.data.photos[0]
+      ? {
+          id: "preview",
+          ownerId: "me",
+          title: parsed.data.title,
+          category: parsed.data.category,
+          description: parsed.data.description,
+          condition: parsed.data.condition,
+          image: parsed.data.photos[0],
+          images: parsed.data.photos.slice(1),
+          price: parsed.data.free ? 0 : parsed.data.price,
+          deposit: parsed.data.deposit,
+          accessories: parsed.data.accessories,
+          area: "Green Park",
+          pickup: `${parsed.data.pickup}. Exact spot shared after approval.`,
+          minDays: parsed.data.minDays,
+          maxDays: parsed.data.maxDays,
+          distance: 0,
+          rating: 0,
+          reviews: 0,
+          x: 50,
+          y: 50,
+          blocked: [],
+        }
+      : null;
 
   return (
     <Shell nav={false}>
@@ -240,7 +246,7 @@ function ListItem() {
               >
                 {index < step || step === 3 ? <Check className="size-3" /> : index + 1}
               </span>
-              <span>{`${index + 1} ${label}`}</span>
+              <span>{label}</span>
             </li>
           ))}
         </ol>
@@ -255,9 +261,9 @@ function ListItem() {
                 Up to 5 photos. The first photo is the cover.
               </p>
             </div>
-            {form.photos.length > 0 && (
+            {form.photos[0] && (
               <div className="relative overflow-hidden rounded-2xl border glass">
-                <Img src={form.photos[0]!} alt="Uploaded cover" className="aspect-[4/3] w-full" />
+                <Img src={form.photos[0]} alt="Uploaded cover" className="aspect-[4/3] w-full" />
                 <span className="absolute bottom-3 left-3 rounded-full bg-card/90 px-3 py-1 text-xs font-semibold">
                   Cover photo
                 </span>
@@ -328,6 +334,7 @@ function ListItem() {
               maxLength={80}
               onChange={(event) => update("title", event.target.value)}
               placeholder="e.g. Carpet cleaner"
+              aria-label="Title"
               aria-describedby="title-hint"
             />
           </Field>
@@ -344,6 +351,7 @@ function ListItem() {
               maxLength={500}
               onChange={(event) => update("description", event.target.value)}
               placeholder="What's it good for? Any quirks?"
+              aria-label="Description"
               aria-describedby="description-hint"
             />
           </Field>
@@ -409,6 +417,7 @@ function ListItem() {
                   className={inputCls}
                   value={form.price}
                   onChange={(event) => update("price", Number(event.target.value))}
+                  aria-label="Price per day (₹)"
                   aria-describedby="price-hint"
                 />
               </Field>
@@ -435,6 +444,7 @@ function ListItem() {
                 className={inputCls}
                 value={form.deposit}
                 onChange={(event) => update("deposit", Number(event.target.value))}
+                aria-label="Refundable deposit (₹)"
                 aria-describedby="deposit-hint"
               />
             </Field>
@@ -462,7 +472,7 @@ function ListItem() {
               onChange={(value) => update("maxDays", value)}
             />
           </div>
-          {touched.maxDays && form.minDays > form.maxDays && (
+          {(touched.maxDays || touched.minDays) && form.minDays > form.maxDays && (
             <p className="text-xs text-destructive">Max days must be at least min days.</p>
           )}
         </div>
@@ -603,10 +613,24 @@ function ListItem() {
                     )}
                   >
                     <MapPin className="size-4 shrink-0" />
-                    <span className="line-clamp-2">{place.name.split(",")[0]}</span>
+                    <span className="leading-tight">
+                      {place.name === "Green Park Metro Station, Gate 1"
+                        ? "Green Park Gate 1"
+                        : place.name === "Hauz Khas Metro Station, Gate 3"
+                          ? "Hauz Khas Gate 3"
+                          : place.name === "Green Park Society Gate 2"
+                            ? "Society Gate 2"
+                            : "Third Wave Coffee"}
+                    </span>
                   </button>
                 ))}
               </div>
+            )}
+            {form.pickup && pickupView === "map" && (
+              <p className="flex items-center gap-2 text-sm font-medium">
+                <MapPin className="size-4 shrink-0 text-primary" />
+                {form.pickup}
+              </p>
             )}
             {!form.pickup && (
               <p className="text-xs text-warning">Choose a pickup point to continue.</p>
@@ -626,7 +650,7 @@ function ListItem() {
               Check everything before your listing goes live.
             </p>
           </div>
-          <ListingPreview item={previewItem} />
+          <ListingPreview item={previewItem} preview />
         </div>
       )}
 
@@ -663,7 +687,24 @@ function ListItem() {
 function readImage(file: File) {
   return new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
-    reader.onload = () => resolve(String(reader.result));
+    reader.onload = () => {
+      const image = new Image();
+      image.onload = () => {
+        const scale = Math.min(1, 1024 / Math.max(image.width, image.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(image.width * scale));
+        canvas.height = Math.max(1, Math.round(image.height * scale));
+        const context = canvas.getContext("2d");
+        if (!context) {
+          reject(new Error("Could not read image"));
+          return;
+        }
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/webp", 0.8));
+      };
+      image.onerror = () => reject(new Error("Could not read image"));
+      image.src = String(reader.result);
+    };
     reader.onerror = () => reject(new Error("Could not read image"));
     reader.readAsDataURL(file);
   });
@@ -674,13 +715,19 @@ function errorFor(schema: ZodType, value: unknown) {
   return result.success ? undefined : result.error.issues[0]?.message;
 }
 
-function FieldHint({ id, error, neutral }: { id: string; error?: string; neutral: string }) {
+function FieldHint({
+  id,
+  error,
+  neutral,
+}: {
+  id: string;
+  error?: string | undefined;
+  neutral: string;
+}) {
   return (
-    <p
-      id={id}
-      className={cn("-mt-3 text-xs", error ? "text-destructive" : "text-muted-foreground")}
-    >
-      {error || neutral}
+    <p id={id} className={cn("mt-2 text-xs", error ? "text-destructive" : "text-muted-foreground")}>
+      {neutral}
+      {error && <span className="block">{error}</span>}
     </p>
   );
 }
@@ -715,7 +762,7 @@ function ChipField({
   children,
 }: {
   label: string;
-  hint?: string;
+  hint?: string | undefined;
   children: React.ReactNode;
 }) {
   return (
