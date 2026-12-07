@@ -125,7 +125,7 @@ function PostRequest() {
         )}
         {err && <p className="rounded-xl bg-danger-soft p-3 text-sm text-destructive">{err}</p>}
         <Button size="lg" className="w-full" onClick={submit}>
-          Post request
+          Post what you need
         </Button>
       </div>
     </Shell>

@@ -88,10 +88,10 @@ export function ListingPreview({ item, preview = false }: { item: Item; preview?
             ))}
           </PreviewBlock>
         )}
-        <PreviewBlock icon={MapPin} title="Pickup info">
+        {item.pickup.trim() && <PreviewBlock icon={MapPin} title="Pickup info">
           <li>{item.pickup}</li>
           <li>Return clean, with all accessories, by the agreed time.</li>
-        </PreviewBlock>
+        </PreviewBlock>}
         <details className="glass group rounded-2xl border">
           <summary className="flex min-h-14 cursor-pointer list-none items-center gap-2 p-4 font-semibold [&::-webkit-details-marker]:hidden">
             <ShieldCheck className="size-4 text-primary" /> Rules & policies

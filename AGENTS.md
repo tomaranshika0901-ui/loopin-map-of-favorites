@@ -15,3 +15,4 @@
 - Owner approval is always required; "Demo: owner accepts" buttons simulate the other party since there is only one signed-in user.
 - Listing schemas live in `src/lib/listing.ts`; validate each step and the complete draft before writing to the prototype store so invalid drafts cannot publish.
 - Borrower listing details and publication previews share `ListingPreview` and `ItemPhotoGallery` so uploaded photos and displayed content stay consistent.
+- Shared listing cards use category-aware image fallbacks in `Img`; keep the original source and retry when it changes so failed photos never leave blank cards.

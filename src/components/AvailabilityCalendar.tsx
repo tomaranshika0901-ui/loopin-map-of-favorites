@@ -86,8 +86,8 @@ export function AvailabilityCalendar({
               onClick={() => onPick(d)}
               className={cn(
                 "relative mx-auto grid size-11 place-items-center rounded-full text-sm transition",
-                past && "text-muted-foreground/40",
-                !past && un && !ownerMode && "text-muted-foreground/50 line-through",
+                past && "text-muted-foreground",
+                !past && un && !ownerMode && "text-muted-foreground line-through",
                 ownerMode && un && !isBooked && "bg-muted text-muted-foreground line-through",
                 isBooked && "bg-success-soft text-success",
                 pend && !edge && !inRange && "bg-warning-soft text-warning",

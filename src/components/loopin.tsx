@@ -11,6 +11,14 @@ import {
   User as UserIcon,
   ClipboardList,
   PackageOpen,
+  Wrench,
+  Camera,
+  Tent,
+  House,
+  Luggage,
+  Bike,
+  Palette,
+  PartyPopper,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import {
@@ -21,6 +29,7 @@ import {
   type Booking,
   type BookingStatus,
   type Item,
+  type Category,
 } from "@/lib/store";
 import { DISTANCE_OPTIONS, formatDistance } from "@/lib/filters";
 import { fmtCompactRange, inr } from "@/lib/logic";
@@ -142,12 +151,24 @@ export function NotifBell() {
   );
 }
 
-export function Img({ src, alt, className }: { src: string; alt: string; className?: string }) {
-  const [err, setErr] = useState(false);
-  if (err)
+const CATEGORY_ICONS = {
+  Tools: Wrench,
+  Electronics: Camera,
+  Outdoor: Tent,
+  Home: House,
+  Travel: Luggage,
+  Sports: Bike,
+  Hobbies: Palette,
+  Events: PartyPopper,
+} satisfies Record<Category, typeof PackageOpen>;
+
+export function Img({ src, alt, className, category }: { src: string; alt: string; className?: string; category?: Category }) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const Icon = category ? CATEGORY_ICONS[category] : PackageOpen;
+  if (!src || failedSrc === src)
     return (
-      <div className={cn("grid place-items-center bg-secondary text-primary", className)}>
-        <PackageOpen className="size-8" />
+      <div role="img" aria-label={`${alt || category || "Item"} — photo unavailable`} className={cn("grid place-items-center bg-secondary text-primary", className)}>
+        <Icon className="size-8" aria-hidden="true" />
       </div>
     );
   return (
@@ -155,7 +176,7 @@ export function Img({ src, alt, className }: { src: string; alt: string; classNa
       src={src}
       alt={alt}
       loading="lazy"
-      onError={() => setErr(true)}
+      onError={() => setFailedSrc(src)}
       className={cn("object-cover", className)}
     />
   );
@@ -219,8 +240,8 @@ export function ItemCard({ item, wide }: { item: Item; wide?: boolean }) {
       )}
     >
       <div className="relative aspect-[4/3]">
-        <Img src={item.image} alt={item.title} className="size-full" />
-        <WishButton id={item.id} className="absolute right-2 top-2" />
+        <Img src={item.image} alt={item.title} category={item.category} className="size-full" />
+        {item.ownerId !== "me" && <WishButton id={item.id} className="absolute right-2 top-2" />}
         <PriceTag price={item.price} className="absolute bottom-2 left-2" />
       </div>
       <div className="space-y-1.5 p-3">
