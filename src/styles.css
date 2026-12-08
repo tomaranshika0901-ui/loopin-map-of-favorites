@@ -38,6 +38,8 @@
   --color-success-soft: var(--success-soft);
   --color-danger-soft: var(--danger-soft);
   --color-star: var(--star);
+  --color-message-own: var(--message-own);
+  --color-message-own-foreground: var(--message-own-foreground);
   --color-map: var(--map);
   --color-map-road: var(--map-road);
   --color-map-park: var(--map-park);
@@ -95,6 +97,8 @@
   --success: oklch(0.7187 0.14621 157.32);
   --success-soft: color-mix(in srgb, var(--success) 15%, var(--card));
   --star: var(--warning);
+  --message-own: color-mix(in srgb, var(--primary-dark) 85%, var(--primary));
+  --message-own-foreground: var(--foreground);
   --map: oklch(0.145 0.024 35);
   --map-road: oklch(0.24 0.028 35);
   --map-park: oklch(0.205 0.04 150);

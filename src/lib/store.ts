@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from "react";
 import { addDays, rangeDates, rangeIsFree, rangesOverlap, RESERVING, todayISO, priceBreakdown } from "./logic";
+import { bothReturned, depositOnHold, emptyJourney, transitionJourney, type BookingJourney, type JourneyEvent, type JourneyPanel } from "./booking-journey";
 
 export type Category = "Tools" | "Electronics" | "Outdoor" | "Home" | "Travel" | "Sports" | "Hobbies" | "Events";
 export const CATEGORIES: Category[] = ["Tools", "Electronics", "Outdoor", "Home", "Travel", "Sports", "Hobbies", "Events"];
@@ -17,6 +18,7 @@ export type Booking = {
   status: BookingStatus; total: number; createdAt: number; code: string;
   extension?: { end: string; status: "pending" | "approved" | "declined" }; review?: { rating: number; text: string };
   meetPoint?: string;
+  journey?: BookingJourney;
 };
 export type Msg = { id: string; from: string; text: string; at: number };
 export type Offer = { id: string; itemId: string; ownerId: string; note: string };
@@ -136,6 +138,32 @@ const getI = (iid: string) => state.items.find((i) => i.id === iid)!;
 const patchB = (bid: string, p: Partial<Booking>) => set((s) => ({ ...s, bookings: s.bookings.map((b) => (b.id === bid ? { ...b, ...p } : b)) }));
 
 export const actions = {
+  journeyEvent(bid: string, event: JourneyEvent) {
+    const booking = state.bookings.find((b) => b.id === bid);
+    if (!booking) return { error: "Booking not found." };
+    if (event.type === "pickup" && booking.status !== "confirmed") return { error: "Owner approval is required before pickup." };
+    if (event.type === "return" && !["in_use", "returned"].includes(booking.status)) return { error: "Pick up the item before returning it." };
+    const result = transitionJourney(booking.journey ?? emptyJourney(), event);
+    if (result.error) return { error: result.error };
+    const status = event.type === "pickup" ? "in_use" : event.type === "return" && bothReturned(result.journey) ? "returned" : event.type === "refund" ? "completed" : event.type === "report" && booking.status === "completed" ? "returned" : booking.status;
+    patchB(bid, { journey: result.journey, status });
+    return {};
+  },
+  jumpDemo(bid: string, panel: JourneyPanel) {
+    if (bid !== "b1") return { error: "These controls are for the demo booking." };
+    const booking = state.bookings.find((b) => b.id === bid);
+    if (!booking) return { error: "Booking not found." };
+    const old = booking.journey ?? emptyJourney();
+    if ((panel === "refund" || panel === "rating") && depositOnHold(old)) return { error: "Deposit is on hold until this is resolved." };
+    if (panel === "problem") return {};
+    const journey = { ...emptyJourney(), problem: old.problem };
+    if (panel === "refund" || panel === "rating") {
+      journey.returns = { borrower: { confirmed: true, photos: old.returns.borrower.photos }, owner: { confirmed: true, photos: old.returns.owner.photos } };
+      journey.refundedAt = todayISO();
+    }
+    patchB(bid, { journey, code: "4872", status: panel === "pickup" ? "confirmed" : panel === "return" ? "in_use" : "completed" });
+    return {};
+  },
   reset() { state = seed(); emit(); },
   toggleWish(iid: string) { set((s) => ({ ...s, wishlist: s.wishlist.includes(iid) ? s.wishlist.filter((x) => x !== iid) : [...s.wishlist, iid] })); },
   viewItem(iid: string) { if (state.recent[0] === iid) return; set((s) => ({ ...s, recent: [iid, ...s.recent.filter((x) => x !== iid)].slice(0, 8) })); },

@@ -15,6 +15,8 @@ import {
 import { useState } from "react";
 import { toast } from "sonner";
 import { BookingPrice } from "@/components/BookingPrice";
+import { DemoBookingJourney } from "@/components/DemoBookingJourney";
+import { depositOnHold, emptyJourney, type JourneyPanel, type JourneyRole } from "@/lib/booking-journey";
 import { Img, Shell, StatusBadge, TopBar, inputCls } from "@/components/loopin";
 import {
   AlertDialog,
@@ -58,6 +60,8 @@ const STEP_LABELS = ["Requested", "Approved", "Picked up", "Returned", "Deposit 
 function BookingPage() {
   const { id } = Route.useParams();
   const s = useStore();
+  const [demoPanel, setDemoPanel] = useState<JourneyPanel | null>(null);
+  const [demoRole, setDemoRole] = useState<JourneyRole>("borrower");
   const b = s.bookings.find((x) => x.id === id);
   const item = b && s.items.find((i) => i.id === b.itemId);
   if (!b || !item)
@@ -67,6 +71,7 @@ function BookingPage() {
       </Shell>
     );
   const asOwner = item.ownerId === "me";
+  const demo = b.id === "b1" && item.id === "canon";
   const other = userOf(asOwner ? b.borrowerId : item.ownerId);
   const stepIdx = STEPS.indexOf(b.status as (typeof STEPS)[number]);
   const run = (r: { error?: string } | void, ok: string) =>
@@ -77,7 +82,7 @@ function BookingPage() {
       <TopBar
         title={asOwner ? "Incoming request" : "My booking"}
         right={
-          b.status === "pending" && !asOwner ? (
+          (b.status === "pending" && !asOwner) || demo ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" size="icon" aria-label="Prototype controls">
@@ -86,6 +91,16 @@ function BookingPage() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2">
                 <DropdownMenuLabel>Prototype controls</DropdownMenuLabel>
+                {demo && <>
+                  {([ ["pickup", "Pickup"], ["return", "Return"], ["refund", "Deposit back"], ["rating", "Rate each other"], ["problem", "Report a problem"] ] as const).map(([panel, label]) => <DropdownMenuItem key={panel} className="min-h-11 rounded-xl" onSelect={() => {
+                    const result = actions.jumpDemo(b.id, panel);
+                    if (result.error) toast.error(result.error); else { setDemoPanel(panel); setDemoRole("borrower"); }
+                  }}>{label}</DropdownMenuItem>)}
+                  <DropdownMenuItem asChild className="min-h-11 rounded-xl"><Link to="/chat/$id" params={{ id: b.id }}>Message conversation</Link></DropdownMenuItem>
+                  <DropdownMenuItem className="min-h-11 rounded-xl" onSelect={() => setDemoRole(demoRole === "borrower" ? "owner" : "borrower")}>{demoRole === "borrower" ? "Act as owner (Rohan)" : "Act as borrower"}</DropdownMenuItem>
+                  {depositOnHold(b.journey ?? emptyJourney()) && <DropdownMenuItem className="min-h-11 rounded-xl" onSelect={() => { actions.journeyEvent(b.id, { type: "resolve" }); setDemoPanel(null); toast.success("Problem resolved (demo)"); }}>Resolve problem (demo)</DropdownMenuItem>}
+                </>}
+                {b.status === "pending" && <>
                 <DropdownMenuItem
                   className="min-h-11 rounded-xl"
                   onSelect={() => run(actions.decide(b.id, true), `${other.name} accepted (demo)`)}
@@ -98,6 +113,7 @@ function BookingPage() {
                 >
                   Owner declines
                 </DropdownMenuItem>
+                </>}
               </DropdownMenuContent>
             </DropdownMenu>
           ) : undefined
@@ -246,7 +262,7 @@ function BookingPage() {
         )}
 
         {/* CONFIRMED -> collection */}
-        {b.status === "confirmed" && (
+        {b.status === "confirmed" && !demo && (
           <Collect
             bid={b.id}
             code={b.code}
@@ -258,11 +274,13 @@ function BookingPage() {
         )}
 
         {/* IN USE */}
-        {b.status === "in_use" && <Active b={b} asOwner={asOwner} />}
+        {b.status === "in_use" && <Active b={b} asOwner={asOwner} hideReturn={demo} />}
+
+        {demo && ["confirmed", "in_use", "returned", "completed"].includes(b.status) && <DemoBookingJourney key={`${b.id}-${demoPanel ?? "auto"}`} booking={b} item={item} panel={demoPanel} role={demoRole} onPanel={setDemoPanel} />}
 
         {/* RETURNED -> review */}
-        {b.status === "returned" && <Review bid={b.id} name={other.name} />}
-        {b.status === "completed" && (
+        {b.status === "returned" && !demo && <Review bid={b.id} name={other.name} />}
+        {b.status === "completed" && !demo && (
           <div className="rounded-2xl bg-secondary p-4 text-center text-sm">
             <PartyPopper className="mx-auto size-8 text-primary" />
             <p className="mt-1 font-semibold">Exchange completed</p>
@@ -294,13 +312,13 @@ function BookingPage() {
             Cancel booking (free until 24 h before pickup)
           </button>
         )}
-        <button
-          className="flex w-full items-center justify-center gap-1 text-xs text-muted-foreground"
-          onClick={() => toast("Report submitted. Our safety team will reach out within 24 h.")}
+        <Button variant="ghost"
+          className="w-full text-muted-foreground"
+          onClick={() => demo ? setDemoPanel("problem") : toast("Report submitted. Our safety team will reach out within 24 h.")}
         >
           <Flag className="size-3.5" />
           Report a problem
-        </button>
+        </Button>
       </div>
     </Shell>
   );
@@ -419,9 +437,11 @@ function Collect({
 function Active({
   b,
   asOwner,
+  hideReturn = false,
 }: {
   b: { id: string; end: string; returnTime: string; extension?: { end: string; status: string } };
   asOwner: boolean;
+  hideReturn?: boolean;
 }) {
   const left = daysBetween(todayISO(), b.end);
   const [extDays, setExtDays] = useState(1);
@@ -500,7 +520,7 @@ function Active({
           Last extension request: {b.extension.status}.
         </p>
       )}
-      <div className="space-y-2 rounded-2xl border glass p-4">
+      {!hideReturn && <div className="space-y-2 rounded-2xl border glass p-4">
         <p className="font-semibold">Return checklist</p>
         {items.map((c) => (
           <label key={c} className="flex min-h-11 items-center gap-2 text-sm">
@@ -526,7 +546,7 @@ function Active({
         >
           Mark as Returned
         </Button>
-      </div>
+      </div>}
     </div>
   );
 }
