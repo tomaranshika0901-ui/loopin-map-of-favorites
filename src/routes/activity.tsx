@@ -135,12 +135,14 @@ function Activity() {
                 text="Requests and upcoming handovers will appear here."
               />
             )}
-            <div className="flex items-center justify-between pt-3">
-              <p className="text-sm font-semibold">My listings</p>
-              <Link to="/list-item" className="px-2 text-sm font-semibold text-primary">
-                + New
-              </Link>
-            </div>
+            {owned.size > 0 && (
+              <div className="flex items-center justify-between pt-3">
+                <p className="text-sm font-semibold">My listings</p>
+                <Link to="/list-item" className="px-2 text-sm font-semibold text-primary">
+                  List an item
+                </Link>
+              </div>
+            )}
             {s.items
               .filter((item) => item.ownerId === "me")
               .map((item) => (

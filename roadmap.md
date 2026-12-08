@@ -1,8 +1,10 @@
 # Requested UI refinements
 
-- [ ] Add Profile saved-photo fallbacks, listing management, tappable stats, and trust details.
-- [ ] Audit muted contrast, shared action wording, and empty sections across the app.
-- [ ] Verify Profile interactions and app-wide polish in the browser.
+- [x] Fix the Profile syntax error blocking builds and publishing.
+
+- [x] Add Profile saved-photo fallbacks, listing management, tappable stats, and trust details (prototype trust defaults pending user confirmation).
+- [x] Audit muted contrast, shared action wording, and empty sections across the app.
+- [x] Verify Profile interactions and app-wide polish in the browser.
 
 - [x] Add navigation-safe bottom spacing, bottom toast placement, and 44 px touch targets globally.
 - [x] Reorder Explore and replace the category grid with one scrolling pill row.

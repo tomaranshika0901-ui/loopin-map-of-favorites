@@ -162,12 +162,26 @@ const CATEGORY_ICONS = {
   Events: PartyPopper,
 } satisfies Record<Category, typeof PackageOpen>;
 
-export function Img({ src, alt, className, category }: { src: string; alt: string; className?: string; category?: Category }) {
+export function Img({
+  src,
+  alt,
+  className,
+  category,
+}: {
+  src: string;
+  alt: string;
+  className?: string;
+  category?: Category;
+}) {
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const Icon = category ? CATEGORY_ICONS[category] : PackageOpen;
   if (!src || failedSrc === src)
     return (
-      <div role="img" aria-label={`${alt || category || "Item"} — photo unavailable`} className={cn("grid place-items-center bg-secondary text-primary", className)}>
+      <div
+        role="img"
+        aria-label={`${alt || category || "Item"} — photo unavailable`}
+        className={cn("grid place-items-center bg-secondary text-primary", className)}
+      >
         <Icon className="size-8" aria-hidden="true" />
       </div>
     );
@@ -297,7 +311,12 @@ export function BookingRow({ b }: { b: Booking }) {
       params={{ id: b.id }}
       className="glass flex gap-3 rounded-2xl border p-3"
     >
-      <Img src={item.image} alt={item.title} className="size-16 rounded-xl" />
+      <Img
+        src={item.image}
+        alt={item.title}
+        category={item.category}
+        className="size-16 rounded-xl"
+      />
       <div className="min-w-0 flex-1 space-y-1">
         <p className="truncate text-sm font-semibold">{item.title}</p>
         <p className="text-xs text-muted-foreground">
@@ -339,7 +358,7 @@ export function Empty({
   children?: ReactNode;
 }) {
   return (
-    <div className="glass rounded-2xl border border-dashed p-6 text-center">
+    <div className="py-6 text-center">
       <p className="font-semibold">{title}</p>
       <p className="mt-1 text-sm text-muted-foreground">{text}</p>
       {children && <div className="mt-4">{children}</div>}

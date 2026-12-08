@@ -285,15 +285,17 @@ function Explore() {
             </div>
             <Megaphone className="size-10 shrink-0 -rotate-12 text-primary" />
           </div>
-          {results.some((i) => i.price === 0) && <Section title="Free to borrow">
-            <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
-              {results
-                .filter((i) => i.price === 0)
-                .map((i) => (
-                  <ItemCard key={i.id} item={i} />
-                ))}
-            </div>
-          </Section>}
+          {results.some((i) => i.price === 0) && (
+            <Section title="Free to borrow">
+              <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
+                {results
+                  .filter((i) => i.price === 0)
+                  .map((i) => (
+                    <ItemCard key={i.id} item={i} />
+                  ))}
+              </div>
+            </Section>
+          )}
           <Section title="Weekend collections">
             <div className="grid grid-cols-2 gap-3">
               {(
@@ -303,18 +305,20 @@ function Explore() {
                   ["Home DIY", "Tools"],
                   ["House party", "Events"],
                 ] as const
-              ).filter(([, category]) => results.some((i) => i.category === category)).map(([title, category]) => (
-                <button
-                  key={title}
-                  onClick={() => setCat(category)}
-                  className="glass min-h-11 rounded-2xl border p-4 text-left"
-                >
-                  <p className="font-semibold">{title}</p>
-                  <p className="text-xs text-muted-foreground">
-                    {results.filter((i) => i.category === category).length} items
-                  </p>
-                </button>
-              ))}
+              )
+                .filter(([, category]) => results.some((i) => i.category === category))
+                .map(([title, category]) => (
+                  <button
+                    key={title}
+                    onClick={() => setCat(category)}
+                    className="glass min-h-11 rounded-2xl border p-4 text-left"
+                  >
+                    <p className="font-semibold">{title}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {results.filter((i) => i.category === category).length} items
+                    </p>
+                  </button>
+                ))}
             </div>
           </Section>
           {recent.length > 0 && (

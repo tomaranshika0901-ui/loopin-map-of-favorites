@@ -175,10 +175,14 @@ function ItemPage() {
                 <Pencil /> Edit listing
               </Link>
             </Button>
-            {incoming.length > 0 && <>
-              <h2 className="pt-2 font-bold">Requests & bookings</h2>
-              {incoming.map((b) => <BookingRow key={b.id} b={b} />)}
-            </>}
+            {incoming.length > 0 && (
+              <>
+                <h2 className="pt-2 font-bold">Requests & bookings</h2>
+                {incoming.map((b) => (
+                  <BookingRow key={b.id} b={b} />
+                ))}
+              </>
+            )}
           </div>
         ) : (
           <section className="glass space-y-3 rounded-2xl border p-4" aria-label="Owner">

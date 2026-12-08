@@ -168,9 +168,9 @@ function MapPage() {
           </button>
           {items.length === 0 && (
             <div className="absolute inset-x-6 top-1/3 rounded-2xl bg-card p-4 text-center text-sm shadow-card">
-              No items in this area. Try a larger radius or{" "}
+              No items in this area. Try a larger radius.
               <Link to="/post-request" className="font-semibold text-primary">
-                post a request
+                Post what you need
               </Link>
               .
             </div>

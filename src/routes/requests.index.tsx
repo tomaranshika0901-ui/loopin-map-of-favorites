@@ -26,7 +26,7 @@ function Board() {
         title="Looking for"
         right={
           <Button asChild size="sm">
-            <Link to="/post-request">+ Post</Link>
+            <Link to="/post-request">Post what you need</Link>
           </Button>
         }
       />

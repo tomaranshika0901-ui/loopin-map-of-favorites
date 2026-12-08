@@ -81,18 +81,20 @@ function RequestPage() {
         </div>
         {mine ? (
           <>
-            <div className="flex items-center justify-between">
-              <p className="font-bold">Offers ({offers.length})</p>
-              <select
-                value={sort}
-                onChange={(e) => setSort(e.target.value as typeof sort)}
-                className="rounded-full border glass px-3 py-1 text-xs"
-              >
-                <option value="price">Lowest price</option>
-                <option value="distance">Nearest</option>
-                <option value="rating">Best rated</option>
-              </select>
-            </div>
+            {offers.length > 0 && (
+              <div className="flex items-center justify-between">
+                <p className="font-bold">Offers ({offers.length})</p>
+                <select
+                  value={sort}
+                  onChange={(e) => setSort(e.target.value as typeof sort)}
+                  className="rounded-full border glass px-3 py-1 text-xs"
+                >
+                  <option value="price">Lowest price</option>
+                  <option value="distance">Nearest</option>
+                  <option value="rating">Best rated</option>
+                </select>
+              </div>
+            )}
             {offers.length === 0 && (
               <Empty
                 title="No offers yet"
@@ -114,7 +116,7 @@ function RequestPage() {
                       </p>
                     </div>
                   </div>
-                  <p className="text-sm text-muted-foreground">“{o.note}”</p>
+                  {o.note.trim() && <p className="text-sm text-muted-foreground">“{o.note}”</p>}
                   <p className={free ? "text-xs text-success" : "text-xs text-destructive"}>
                     {free ? "Available for your dates" : "Not available for your dates"}
                   </p>
@@ -178,7 +180,7 @@ function RequestPage() {
               </>
             ) : null}
             <Button asChild variant="outline" className="w-full">
-              <Link to="/list-item">List a new item first</Link>
+              <Link to="/list-item">List an item</Link>
             </Button>
             {r.offers.length > 0 && (
               <p className="text-xs text-muted-foreground">

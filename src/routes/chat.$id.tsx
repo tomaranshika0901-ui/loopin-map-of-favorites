@@ -20,46 +20,97 @@ export const Route = createFileRoute("/chat/$id")({
   component: Chat,
 });
 
-const REPLIES = ["Sounds good!", "Sure, see you then 👍", "Works for me.", "Great, I'll message when I'm there."];
+const REPLIES = [
+  "Sounds good!",
+  "Sure, see you then 👍",
+  "Works for me.",
+  "Great, I'll message when I'm there.",
+];
 
 function Chat() {
   const { id } = Route.useParams();
   const s = useStore();
   const [text, setText] = useState("");
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const end = useRef<HTMLDivElement>(null);
   const b = s.bookings.find((x) => x.id === id);
   const item = b && s.items.find((i) => i.id === b.itemId);
   const msgs = s.threads[id] ?? [];
   useEffect(() => end.current?.scrollIntoView({ behavior: "smooth" }), [msgs.length]);
-  if (!b || !item) return <Shell><TopBar title="Message" /></Shell>;
+  if (!b || !item)
+    return (
+      <Shell>
+        <TopBar title="Message" />
+      </Shell>
+    );
   const otherId = item.ownerId === "me" ? b.borrowerId : item.ownerId;
   const other = userOf(otherId);
   const send = () => {
     if (!text.trim()) return;
     actions.send(id, text.trim());
     setText("");
-    setTimeout(() => actions.send(id, REPLIES[Math.floor(Math.random() * REPLIES.length)] ?? "👍", otherId), 1200);
+    setTimeout(
+      () => actions.send(id, REPLIES[Math.floor(Math.random() * REPLIES.length)] ?? "👍", otherId),
+      1200,
+    );
   };
   return (
     <Shell nav={false}>
       <TopBar title={other.name} />
-      <Link to="/booking/$id" params={{ id }} className="mx-4 flex items-center gap-3 rounded-2xl border glass p-3">
+      <Link
+        to="/booking/$id"
+        params={{ id }}
+        className="mx-4 flex items-center gap-3 rounded-2xl border glass p-3"
+      >
         <Img src={item.image} alt="" className="size-12 rounded-xl" />
-        <div className="flex-1"><p className="text-sm font-semibold">{item.title}</p><p className="text-xs text-muted-foreground">{fmtShort(b.start)} – {fmtShort(b.end)}</p></div>
+        <div className="flex-1">
+          <p className="text-sm font-semibold">{item.title}</p>
+          <p className="text-xs text-muted-foreground">
+            {fmtShort(b.start)} – {fmtShort(b.end)}
+          </p>
+        </div>
         <StatusBadge status={b.status} />
       </Link>
       <div className="min-h-[50vh] space-y-2 p-4">
-        {msgs.length === 0 && <p className="text-center text-sm text-muted-foreground">Say hi and agree on a handover spot.</p>}
+        {msgs.length === 0 && (
+          <p className="text-center text-sm text-muted-foreground">
+            Say hi and agree on a handover spot.
+          </p>
+        )}
         {msgs.map((m) => (
-          <div key={m.id} className={cn("max-w-[80%] rounded-2xl px-3.5 py-2.5 text-sm", m.from === "me" ? "ml-auto bg-secondary" : "border glass")}>
-            {m.text}<p className="mt-1 text-right text-xs text-muted-foreground">{new Date(m.at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}</p>
+          <div
+            key={m.id}
+            className={cn(
+              "max-w-[80%] rounded-2xl px-3.5 py-2.5 text-sm",
+              m.from === "me" ? "ml-auto bg-secondary" : "border glass",
+            )}
+          >
+            {m.text}
+            {ready && (
+              <p className="mt-1 text-right text-xs text-muted-foreground">
+                {new Date(m.at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
+              </p>
+            )}
           </div>
         ))}
         <div ref={end} />
       </div>
       <div className="sticky bottom-0 flex gap-2 border-t bg-card p-3">
-        <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send()} placeholder="Type a message…" className="flex-1 rounded-full border bg-card px-4 text-sm outline-none focus:border-primary" />
-        <button onClick={send} className="grid size-11 place-items-center rounded-full bg-linear-to-br from-primary to-primary-dark text-primary-foreground shadow-float" aria-label="Send"><Send className="size-4" /></button>
+        <input
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          onKeyDown={(e) => e.key === "Enter" && send()}
+          placeholder="Type a message…"
+          className="flex-1 rounded-full border bg-card px-4 text-sm outline-none focus:border-primary"
+        />
+        <button
+          onClick={send}
+          className="grid size-11 place-items-center rounded-full bg-linear-to-br from-primary to-primary-dark text-primary-foreground shadow-float"
+          aria-label="Send"
+        >
+          <Send className="size-4" />
+        </button>
       </div>
     </Shell>
   );
