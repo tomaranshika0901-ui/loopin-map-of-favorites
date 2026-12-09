@@ -2,16 +2,20 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   BadgeCheck,
   CalendarDays,
+  Check,
   ChevronRight,
   Heart,
   HelpCircle,
   Lock,
+  Monitor,
+  Moon,
   Pencil,
   Phone,
   RotateCcw,
   Settings,
   ShieldAlert,
   ShieldCheck,
+  Sun,
   Wallet,
 } from "lucide-react";
 import { useState } from "react";
@@ -38,6 +42,8 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { DEFAULT_NEIGHBOURHOOD, formatDisplayArea, formatMemberSince } from "@/lib/account";
 import { actions, userOf, useStore } from "@/lib/store";
+import { useTheme, type ThemePreference } from "@/lib/theme";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
@@ -59,16 +65,47 @@ export const Route = createFileRoute("/profile")({
   component: Profile,
 });
 
+const THEME_OPTIONS: ReadonlyArray<{
+  value: ThemePreference;
+  label: string;
+  description: string;
+  icon: typeof Sun;
+}> = [
+  {
+    value: "light",
+    label: "Light Mode",
+    description: "Always use the light appearance.",
+    icon: Sun,
+  },
+  {
+    value: "dark",
+    label: "Dark Mode",
+    description: "Always use the dark appearance.",
+    icon: Moon,
+  },
+  {
+    value: "system",
+    label: "System Default",
+    description: "Automatically follow your device settings.",
+    icon: Monitor,
+  },
+];
+
 function Profile() {
   const s = useStore();
   const nav = useNavigate();
   const me = userOf("me");
+  const { preference, setPreference } = useTheme();
   const [alerts, setAlerts] = useState(true);
   const [hideDist, setHideDist] = useState(false);
   const [list, setList] = useState<"Borrowed" | "Lent" | "Saved" | null>(null);
   const [editOpen, setEditOpen] = useState(false);
+  const [themeOpen, setThemeOpen] = useState(false);
   const [verifyOpen, setVerifyOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
+
+  const activeTheme =
+    THEME_OPTIONS.find((option) => option.value === preference) ?? THEME_OPTIONS[2]!;
 
   const saved = s.items.filter((i) => s.wishlist.includes(i.id));
   const listings = s.items.filter((i) => i.ownerId === "me");
@@ -211,6 +248,12 @@ function Profile() {
 
       <Section title="Settings & privacy">
         <div className="divide-y rounded-2xl border glass">
+          <RowLink
+            icon={activeTheme.icon}
+            label="Appearance"
+            value={activeTheme.label}
+            onClick={() => setThemeOpen(true)}
+          />
           <Toggle icon={Heart} label="Nearby availability alerts" on={alerts} set={setAlerts} />
           <Toggle icon={Lock} label="Hide my exact distance" on={hideDist} set={setHideDist} />
           <RowLink
@@ -300,6 +343,58 @@ function Profile() {
         </DialogContent>
       </Dialog>
 
+      <Dialog open={themeOpen} onOpenChange={setThemeOpen}>
+        <DialogContent className="w-[calc(100%-2rem)] max-w-md">
+          <DialogHeader className="pr-10 text-left">
+            <DialogTitle>Appearance</DialogTitle>
+            <DialogDescription>Choose how Loopin looks on this device.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2.5" role="radiogroup" aria-label="Appearance">
+            {THEME_OPTIONS.map((option) => {
+              const Icon = option.icon;
+              const selected = preference === option.value;
+              return (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => setPreference(option.value)}
+                  className={cn(
+                    "flex w-full items-center gap-3.5 rounded-2xl border p-3.5 text-left transition-colors",
+                    selected
+                      ? "border-primary bg-primary/10 ring-1 ring-primary"
+                      : "bg-card hover:bg-secondary/70",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "grid size-10 shrink-0 place-items-center rounded-xl",
+                      selected
+                        ? "bg-primary text-primary-foreground"
+                        : "bg-secondary text-foreground",
+                    )}
+                  >
+                    <Icon className="size-5" />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-sm font-semibold text-foreground">
+                      {option.label}
+                    </span>
+                    <span className="block text-xs text-muted-foreground">
+                      {option.description}
+                    </span>
+                  </span>
+                  {selected && (
+                    <Check className="size-5 shrink-0 text-primary" aria-hidden="true" />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <DigiLockerDialog
         open={verifyOpen}
         onOpenChange={setVerifyOpen}
@@ -357,10 +452,12 @@ function Toggle({
 function RowLink({
   icon: Icon,
   label,
+  value,
   onClick,
 }: {
   icon: typeof Heart;
   label: string;
+  value?: string;
   onClick: () => void;
 }) {
   return (
@@ -371,6 +468,7 @@ function RowLink({
     >
       <Icon className="size-5 text-primary" />
       <span className="flex-1 text-sm">{label}</span>
+      {value && <span className="text-xs font-medium text-muted-foreground">{value}</span>}
       <ChevronRight className="size-4 text-muted-foreground" />
     </Button>
   );

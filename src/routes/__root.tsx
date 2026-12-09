@@ -15,6 +15,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { useStore, useStoreHydrated } from "../lib/store";
+import { THEME_INIT_SCRIPT, useTheme } from "../lib/theme";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
@@ -116,9 +117,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body>
         {children}
@@ -132,6 +134,7 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const state = useStore();
   const hydrated = useStoreHydrated();
+  const { resolvedTheme } = useTheme();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
@@ -153,7 +156,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       {showBlankGuard ? <div className="min-h-screen bg-background" /> : <Outlet />}
       <Toaster
-        theme="dark"
+        theme={resolvedTheme}
         position="bottom-center"
         offset={{ bottom: "calc(var(--bottom-nav-height) + 24px)" }}
         mobileOffset={{ left: 16, right: 16, bottom: "calc(var(--bottom-nav-height) + 24px)" }}

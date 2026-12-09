@@ -1,3 +1,4 @@
+import { useTheme } from "@/lib/theme";
 import { cn } from "@/lib/utils";
 
 const SIZE_CLASSES = {
@@ -9,9 +10,12 @@ const SIZE_CLASSES = {
 export type LogoSize = keyof typeof SIZE_CLASSES;
 
 export function Logo({ size = "medium", className }: { size?: LogoSize; className?: string }) {
+  const { resolvedTheme } = useTheme();
+  const src = resolvedTheme === "light" ? "/loopin-logo-light.png" : "/loopin-logo.png";
+
   return (
     <img
-      src="/loopin-logo.png"
+      src={src}
       alt="Loopin"
       width={903}
       height={268}
