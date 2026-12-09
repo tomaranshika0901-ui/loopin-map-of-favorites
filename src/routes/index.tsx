@@ -10,7 +10,17 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
-import { DistanceChips, Empty, ItemCard, NotifBell, Section, Shell } from "@/components/loopin";
+import { Logo } from "@/components/Logo";
+import {
+  DistanceChips,
+  Empty,
+  ItemCard,
+  NotifBell,
+  Section,
+  Shell,
+  UserAvatar,
+} from "@/components/loopin";
+import { formatDisplayArea } from "@/lib/account";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -132,16 +142,21 @@ function Explore() {
 
   return (
     <Shell>
-      <header className="flex items-start justify-between px-4 pt-5">
-        <div>
-          <p className="font-display text-3xl font-extrabold tracking-tight text-primary">Loopin</p>
-          <button className="mt-1 inline-flex min-h-11 items-center gap-1 text-sm font-medium">
-            <MapPin className="size-4 text-primary" />
-            {me.area}, Delhi
-            <ChevronDown className="size-4" />
+      <header className="flex items-start justify-between gap-2 px-4 pt-5">
+        <div className="min-w-0 flex-1">
+          <div className="flex h-11 items-center">
+            <Logo size="medium" />
+          </div>
+          {me.name && (
+            <p className="mt-1 truncate text-xs font-medium text-muted-foreground">Hi, {me.name}</p>
+          )}
+          <button className="inline-flex min-h-11 items-center gap-1 text-sm font-medium">
+            <MapPin className="size-4 shrink-0 text-primary" />
+            <span className="truncate">{formatDisplayArea(me.area)}</span>
+            <ChevronDown className="size-4 shrink-0" />
           </button>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1">
           <Link
             to="/messages"
             className="grid size-11 place-items-center rounded-full hover:bg-muted"
@@ -150,11 +165,15 @@ function Explore() {
             <MessageSquare className="size-6" />
           </Link>
           <NotifBell />
-          <Link to="/profile" aria-label="Profile" className="grid size-11 place-items-center">
-            <img
+          <Link
+            to="/profile"
+            aria-label={me.name ? `${me.name} profile` : "Profile"}
+            className="grid size-11 place-items-center"
+          >
+            <UserAvatar
               src={me.avatar}
-              alt=""
-              className="size-11 rounded-full border-2 border-card shadow-card"
+              name={me.name || "Loopin"}
+              className="size-11 border-2 border-card shadow-card"
             />
           </Link>
         </div>

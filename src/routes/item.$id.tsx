@@ -24,6 +24,7 @@ import {
   Rating,
   Shell,
   TopBar,
+  UserAvatar,
   WishButton,
   BookingRow,
 } from "@/components/loopin";
@@ -187,7 +188,7 @@ function ItemPage() {
         ) : (
           <section className="glass space-y-3 rounded-2xl border p-4" aria-label="Owner">
             <div className="flex items-center gap-3">
-              <img src={owner.avatar} alt={owner.name} className="size-14 rounded-full" />
+              <UserAvatar src={owner.avatar} name={owner.name} className="size-14" textClassName="text-base" />
               <div className="min-w-0 flex-1 space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="font-semibold">{owner.name}</p>

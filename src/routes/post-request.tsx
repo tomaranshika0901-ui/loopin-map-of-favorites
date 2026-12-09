@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { DistanceChips, Field, Shell, TopBar, inputCls } from "@/components/loopin";
 import { Button } from "@/components/ui/button";
 import { addDays, todayISO } from "@/lib/logic";
-import { actions, CATEGORIES, type Category } from "@/lib/store";
+import { actions, CATEGORIES, useStore, type Category } from "@/lib/store";
 
 export const Route = createFileRoute("/post-request")({
   head: () => ({
@@ -25,13 +25,14 @@ export const Route = createFileRoute("/post-request")({
 
 function PostRequest() {
   const nav = useNavigate();
+  const s = useStore();
   const t = todayISO();
   const [f, setF] = useState({
     title: "",
     category: "Tools" as Category,
     start: addDays(t, 1),
     end: addDays(t, 2),
-    area: "Green Park",
+    area: s.user.area || "Green Park, Delhi",
     maxKm: 3,
     pref: "Either" as "Free" | "Paid" | "Either",
     budget: "",

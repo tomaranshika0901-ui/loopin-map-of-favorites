@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import { ConditionPhotos } from "@/components/ConditionPhotos";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Img, inputCls } from "@/components/loopin";
+import { Img, UserAvatar, inputCls } from "@/components/loopin";
 import {
   bothReturned,
   depositOnHold,
@@ -194,7 +194,7 @@ function ReturnFlow({
       {(["borrower", "owner"] as const).map((side) => (
         <div key={side} className="space-y-3 border-b pb-3">
           <div className="flex items-center gap-3">
-            <Img src={names[side].avatar} alt={names[side].name} className="size-11 rounded-full" />
+            <UserAvatar src={names[side].avatar} name={names[side].name} className="size-11" />
             <div className="min-w-0 flex-1">
               <p className="text-sm font-semibold">
                 {names[side].name} · {side === "borrower" ? "Borrower" : "Owner"}

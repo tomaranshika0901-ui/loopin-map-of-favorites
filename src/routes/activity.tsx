@@ -3,7 +3,7 @@ import { BadgeCheck, CalendarDays, MapPin, Star } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import { ActivityCalendar } from "@/components/ActivityCalendar";
-import { BookingRow, Empty, Img, Shell, StatusBadge } from "@/components/loopin";
+import { BookingRow, Empty, Img, Shell, StatusBadge, UserAvatar } from "@/components/loopin";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -232,11 +232,7 @@ function LendingRequest({ booking, item }: { booking: Booking; item: Item }) {
   return (
     <article className="space-y-3 rounded-2xl border glass p-4">
       <div className="flex items-center gap-3">
-        <img
-          src={borrower.avatar}
-          alt={borrower.name}
-          className="size-12 rounded-full object-cover"
-        />
+        <UserAvatar src={borrower.avatar} name={borrower.name} className="size-12" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <p className="font-semibold">{borrower.name}</p>

@@ -12,7 +12,7 @@ import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ItemPhotoGallery } from "@/components/ItemPhotoGallery";
-import { Img, ItemCard, PriceTag, Rating } from "@/components/loopin";
+import { ItemCard, PriceTag, Rating, UserAvatar } from "@/components/loopin";
 import { inr } from "@/lib/logic";
 import { userOf, useStore, type Item } from "@/lib/store";
 
@@ -55,13 +55,20 @@ export function ListingPreview({ item, preview = false }: { item: Item; preview?
 
         <section className="glass space-y-3 rounded-2xl border p-4" aria-label="Owner">
           <div className="flex items-center gap-3">
-            <Img src={owner.avatar} alt={owner.name} className="size-14 rounded-full" />
+            <UserAvatar
+              src={owner.avatar}
+              name={owner.name}
+              className="size-14"
+              textClassName="text-base"
+            />
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <p className="font-semibold">{owner.name}</p>
-                <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2 py-0.5 text-xs font-medium text-success">
-                  <BadgeCheck className="size-3.5" /> ID verified
-                </span>
+                {owner.verified && (
+                  <span className="inline-flex items-center gap-1 rounded-full bg-success-soft px-2 py-0.5 text-xs font-medium text-success">
+                    <BadgeCheck className="size-3.5" /> ID verified
+                  </span>
+                )}
               </div>
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                 <Rating value={owner.rating} count={owner.reviews} />

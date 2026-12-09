@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Shell, TopBar } from "@/components/loopin";
+import { Shell, TopBar, UserAvatar } from "@/components/loopin";
 import { Button } from "@/components/ui/button";
 import { fmtCompactRange, formatOfferCount } from "@/lib/logic";
 import { userOf, useStore } from "@/lib/store";
@@ -39,7 +39,12 @@ function Board() {
             className="glass block rounded-2xl border p-4"
           >
             <div className="flex items-center gap-2">
-              <img src={userOf(r.userId).avatar} alt="" className="size-7 rounded-full" />
+              <UserAvatar
+                src={userOf(r.userId).avatar}
+                name={userOf(r.userId).name || "You"}
+                className="size-7"
+                textClassName="text-[10px]"
+              />
               <span className="text-xs text-muted-foreground">
                 {r.userId === "me" ? "You" : userOf(r.userId).name} · {r.area}
               </span>

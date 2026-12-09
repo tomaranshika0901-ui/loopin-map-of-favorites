@@ -32,6 +32,7 @@ import {
   type Category,
 } from "@/lib/store";
 import { DISTANCE_OPTIONS, formatDistance } from "@/lib/filters";
+import { getInitials } from "@/lib/account";
 import { fmtCompactRange, inr } from "@/lib/logic";
 import { cn } from "@/lib/utils";
 
@@ -196,6 +197,43 @@ export function Img({
   );
 }
 
+export function UserAvatar({
+  src,
+  name,
+  className,
+  textClassName,
+}: {
+  src?: string | undefined;
+  name: string;
+  className?: string;
+  textClassName?: string;
+}) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const initials = getInitials(name);
+  if (!src || failedSrc === src) {
+    return (
+      <span
+        role="img"
+        aria-label={name || "User"}
+        className={cn(
+          "inline-grid shrink-0 place-items-center rounded-full bg-primary font-bold text-primary-foreground select-none",
+          className,
+        )}
+      >
+        <span className={cn("text-xs leading-none", textClassName)}>{initials}</span>
+      </span>
+    );
+  }
+  return (
+    <img
+      src={src}
+      alt={name || "User"}
+      onError={() => setFailedSrc(src)}
+      className={cn("shrink-0 rounded-full object-cover", className)}
+    />
+  );
+}
+
 export function PriceTag({ price, className }: { price: number; className?: string }) {
   return (
     <span
@@ -269,8 +307,13 @@ export function ItemCard({ item, wide }: { item: Item; wide?: boolean }) {
         </div>
         {owner && (
           <div className="flex items-center gap-1.5 text-xs">
-            <img src={owner.avatar} alt="" className="size-5 rounded-full" />
-            {owner.name}
+            <UserAvatar
+              src={owner.avatar}
+              name={owner.name}
+              className="size-5"
+              textClassName="text-[9px]"
+            />
+            <span className="truncate">{owner.name}</span>
           </div>
         )}
       </div>

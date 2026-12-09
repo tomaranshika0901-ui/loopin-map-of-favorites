@@ -22,7 +22,7 @@ import {
   type JourneyPanel,
   type JourneyRole,
 } from "@/lib/booking-journey";
-import { Img, Shell, StatusBadge, TopBar, inputCls } from "@/components/loopin";
+import { Img, Shell, StatusBadge, TopBar, UserAvatar, inputCls } from "@/components/loopin";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -250,7 +250,7 @@ function BookingPage() {
         <BookingPrice pricePerDay={item.price} deposit={item.deposit} start={b.start} end={b.end} />
 
         <div className="flex items-center gap-3 rounded-2xl border glass p-3">
-          <img src={other.avatar} alt="" className="size-11 rounded-full" />
+          <UserAvatar src={other.avatar} name={other.name} className="size-11" />
           <div className="flex-1">
             <p className="font-semibold">{other.name}</p>
             <p className="text-xs text-muted-foreground">

@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
+import { UpiPromptDialog } from "@/components/AccountDialogs";
 import { Empty, Img, PriceTag, Rating, Shell, TopBar, inputCls } from "@/components/loopin";
 import { Button } from "@/components/ui/button";
 import { fmtCompactRange, formatOfferCount, inr, rangeIsFree } from "@/lib/logic";
@@ -29,6 +30,7 @@ function RequestPage() {
   const [pick, setPick] = useState(myItems[0]?.id ?? "");
   const [note, setNote] = useState("");
   const [sort, setSort] = useState<"price" | "distance" | "rating">("price");
+  const [pendingItemId, setPendingItemId] = useState<string | null>(null);
   if (!r)
     return (
       <Shell>
@@ -47,7 +49,7 @@ function RequestPage() {
           : b.item.rating - a.item.rating,
     );
 
-  const accept = (itemId: string) => {
+  const createOfferBooking = (itemId: string) => {
     const res = actions.requestBooking({
       itemId,
       start: r.start,
@@ -62,6 +64,14 @@ function RequestPage() {
     actions.updateRequest(r.id, { status: "matched" });
     toast.success("Booking request sent to the owner");
     nav({ to: "/booking/$id", params: { id: res.id! } });
+  };
+
+  const accept = (itemId: string) => {
+    if (!s.user.upiId) {
+      setPendingItemId(itemId);
+      return;
+    }
+    createOfferBooking(itemId);
   };
 
   return (
@@ -190,6 +200,20 @@ function RequestPage() {
           </div>
         )}
       </div>
+      <UpiPromptDialog
+        open={pendingItemId !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingItemId(null);
+        }}
+        initialUpi={s.user.upiId ?? ""}
+        onSaved={() => {
+          if (pendingItemId) {
+            const target = pendingItemId;
+            setPendingItemId(null);
+            createOfferBooking(target);
+          }
+        }}
+      />
     </Shell>
   );
 }

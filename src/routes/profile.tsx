@@ -1,28 +1,42 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   BadgeCheck,
+  CalendarDays,
   ChevronRight,
   Heart,
   HelpCircle,
   Lock,
+  Pencil,
+  Phone,
   RotateCcw,
   Settings,
+  ShieldAlert,
   ShieldCheck,
-  Phone,
-  CalendarDays,
+  Wallet,
 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ItemCard, Rating, Section, Shell, Img, BookingRow } from "@/components/loopin";
+import { DigiLockerDialog, ProfileFormFields } from "@/components/AccountDialogs";
+import { BookingRow, Img, ItemCard, Rating, Section, Shell, UserAvatar } from "@/components/loopin";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogDescription,
 } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
+import { DEFAULT_NEIGHBOURHOOD, formatDisplayArea, formatMemberSince } from "@/lib/account";
 import { actions, userOf, useStore } from "@/lib/store";
 
 export const Route = createFileRoute("/profile")({
@@ -47,30 +61,53 @@ export const Route = createFileRoute("/profile")({
 
 function Profile() {
   const s = useStore();
+  const nav = useNavigate();
   const me = userOf("me");
   const [alerts, setAlerts] = useState(true);
   const [hideDist, setHideDist] = useState(false);
   const [list, setList] = useState<"Borrowed" | "Lent" | "Saved" | null>(null);
+  const [editOpen, setEditOpen] = useState(false);
+  const [verifyOpen, setVerifyOpen] = useState(false);
+  const [resetOpen, setResetOpen] = useState(false);
+
   const saved = s.items.filter((i) => s.wishlist.includes(i.id));
   const listings = s.items.filter((i) => i.ownerId === "me");
   const borrowed = s.bookings.filter((b) => b.borrowerId === "me");
   const lent = s.bookings.filter((b) => s.items.find((i) => i.id === b.itemId)?.ownerId === "me");
+  const areaLabel = formatDisplayArea(me.area);
+  const memberSince = formatMemberSince(me.joinedAt ?? Date.now());
+
   return (
     <Shell>
       <div className="flex flex-col items-center px-4 pt-8 text-center">
-        <Img
+        <UserAvatar
           src={me.avatar}
-          alt={me.name}
-          className="size-24 rounded-full border-4 border-card shadow-card"
+          name={me.name || "Loopin"}
+          className="size-24 border-4 border-card shadow-card"
+          textClassName="text-2xl"
         />
-        <p className="mt-3 flex items-center gap-1 text-xl font-bold">
-          {me.name}
-          <BadgeCheck className="size-5 text-primary" />
+        <p className="mt-3 flex items-center gap-1.5 text-xl font-bold">
+          {me.name || "Loopin Member"}
+          {me.verified && <BadgeCheck className="size-5 text-primary" aria-label="ID verified" />}
         </p>
-        <p className="text-sm text-muted-foreground">{me.area}, Delhi · ID verified</p>
-        <div className="mt-1">
-          <Rating value={me.rating} count={me.reviews} />
+        {me.username && <p className="text-sm font-medium text-primary">@{me.username}</p>}
+        <p className="mt-0.5 text-sm text-muted-foreground">
+          {areaLabel} · {me.verified ? "ID verified" : "ID not verified"}
+        </p>
+        <div className="mt-1.5">
+          {me.reviews > 0 && me.rating > 0 ? (
+            <Rating value={me.rating} count={me.reviews} />
+          ) : (
+            <span className="inline-flex rounded-full bg-secondary px-2.5 py-0.5 text-xs font-semibold text-secondary-foreground">
+              New member
+            </span>
+          )}
         </div>
+        <Button variant="outline" size="sm" className="mt-3" onClick={() => setEditOpen(true)}>
+          <Pencil className="size-3.5" />
+          Edit profile
+        </Button>
+
         <div className="mt-4 grid w-full grid-cols-3 gap-2">
           {(
             [
@@ -92,22 +129,46 @@ function Profile() {
           ))}
         </div>
       </div>
+
       <Section title="Trust">
         <div className="space-y-3 text-sm">
-          <p className="flex items-center gap-2">
-            <ShieldCheck className="size-5 text-success" />
-            {me.verified ? "ID verified" : "ID not verified"}
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="flex items-center gap-2">
+              {me.verified ? (
+                <>
+                  <ShieldCheck className="size-5 text-success" />
+                  <span>ID verified</span>
+                </>
+              ) : (
+                <>
+                  <ShieldAlert className="size-5 text-warning" />
+                  <span className="text-muted-foreground">ID not verified</span>
+                </>
+              )}
+            </p>
+            {!me.verified && (
+              <Button size="sm" variant="outline" onClick={() => setVerifyOpen(true)}>
+                Verify now
+              </Button>
+            )}
+          </div>
           <p className="flex items-center gap-2 text-muted-foreground">
             <Phone className="size-5" />
-            Phone not verified
+            {me.phoneVerified && me.phone ? `Phone verified (${me.phone})` : "Phone not verified"}
           </p>
           <p className="flex items-center gap-2 text-muted-foreground">
             <CalendarDays className="size-5" />
-            Member since Dec 2026
+            Member since {memberSince}
           </p>
+          {me.upiId && (
+            <p className="flex items-center gap-2 text-muted-foreground">
+              <Wallet className="size-5" />
+              UPI saved ({me.upiId})
+            </p>
+          )}
         </div>
       </Section>
+
       {listings.length > 0 && (
         <Section title="My listings">
           <div className="space-y-3">
@@ -137,6 +198,7 @@ function Profile() {
           </div>
         </Section>
       )}
+
       {saved.length > 0 && (
         <Section title="Saved items">
           <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4">
@@ -146,6 +208,7 @@ function Profile() {
           </div>
         </Section>
       )}
+
       <Section title="Settings & privacy">
         <div className="divide-y rounded-2xl border glass">
           <Toggle icon={Heart} label="Nearby availability alerts" on={alerts} set={setAlerts} />
@@ -168,24 +231,14 @@ function Profile() {
               )
             }
           />
-          <RowLink
-            icon={Settings}
-            label="Account settings"
-            onClick={() => toast("Account settings coming soon")}
-          />
-          <RowLink
-            icon={RotateCcw}
-            label="Reset demo data"
-            onClick={() => {
-              actions.reset();
-              toast.success("Demo data reset");
-            }}
-          />
+          <RowLink icon={Settings} label="Account settings" onClick={() => setEditOpen(true)} />
+          <RowLink icon={RotateCcw} label="Reset demo data" onClick={() => setResetOpen(true)} />
         </div>
         <Link to="/messages" className="block text-center text-sm font-semibold text-primary">
           Open messages
         </Link>
       </Section>
+
       <Dialog
         open={list !== null}
         onOpenChange={(open) => {
@@ -221,9 +274,66 @@ function Profile() {
           </div>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={editOpen} onOpenChange={setEditOpen}>
+        <DialogContent className="max-h-[88vh] w-[calc(100%-2rem)] max-w-md overflow-y-auto">
+          <DialogHeader className="pr-10 text-left">
+            <DialogTitle>Edit profile</DialogTitle>
+            <DialogDescription>Update how neighbours see you on Loopin.</DialogDescription>
+          </DialogHeader>
+          <ProfileFormFields
+            initial={{
+              name: me.name,
+              username: me.username ?? "",
+              area: me.area || DEFAULT_NEIGHBOURHOOD,
+              avatar: me.avatar,
+            }}
+            currentUsername={me.username}
+            submitLabel="Save profile"
+            onCancel={() => setEditOpen(false)}
+            onSubmit={(values) => {
+              actions.updateProfile(values);
+              setEditOpen(false);
+              toast.success("Profile updated");
+            }}
+          />
+        </DialogContent>
+      </Dialog>
+
+      <DigiLockerDialog
+        open={verifyOpen}
+        onOpenChange={setVerifyOpen}
+        onVerified={() => actions.verifyId()}
+      />
+
+      <AlertDialog open={resetOpen} onOpenChange={setResetOpen}>
+        <AlertDialogContent className="w-[calc(100%-2rem)] max-w-sm">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Reset demo data?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This clears your account, onboarding progress, UPI ID, and verification status, then
+              restarts the welcome slides.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="grid grid-cols-2 gap-2">
+            <AlertDialogCancel className="mt-0">Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                actions.resetDemo();
+                setResetOpen(false);
+                toast.success("Demo data reset");
+                void nav({ to: "/onboarding", replace: true });
+              }}
+            >
+              Reset
+            </AlertDialogAction>
+          </div>
+        </AlertDialogContent>
+      </AlertDialog>
     </Shell>
   );
 }
+
 function Toggle({
   icon: Icon,
   label,
@@ -243,6 +353,7 @@ function Toggle({
     </label>
   );
 }
+
 function RowLink({
   icon: Icon,
   label,

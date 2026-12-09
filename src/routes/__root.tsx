@@ -3,7 +3,9 @@ import {
   Outlet,
   Link,
   createRootRouteWithContext,
+  useNavigate,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
   type ErrorComponentProps,
@@ -12,6 +14,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { useStore, useStoreHydrated } from "../lib/store";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
@@ -84,7 +87,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "Loopin — Need it? Loopin." },
       { property: "og:description", content: "Borrow or rent what you need from people nearby." },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: "/og-image.png" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "/og-image.png" },
+      { name: "theme-color", content: "#0B0300" },
     ],
     links: [
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -94,7 +102,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: "https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap",
       },
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.ico", sizes: "any" },
+      { rel: "icon", href: "/icon-192.png", type: "image/png", sizes: "192x192" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png", sizes: "180x180" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
     ],
   }),
   shellComponent: RootShell,
@@ -119,9 +130,28 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const state = useStore();
+  const hydrated = useStoreHydrated();
+  const navigate = useNavigate();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  const needsOnboarding = hydrated && !state.onboarding.completed && pathname !== "/onboarding";
+  const alreadyOnboarded = hydrated && state.onboarding.completed && pathname === "/onboarding";
+
+  useEffect(() => {
+    if (needsOnboarding) {
+      void navigate({ to: "/onboarding", replace: true });
+    } else if (alreadyOnboarded) {
+      void navigate({ to: "/", replace: true });
+    }
+  }, [needsOnboarding, alreadyOnboarded, navigate]);
+
+  const showBlankGuard =
+    (!hydrated && pathname !== "/onboarding") || needsOnboarding || alreadyOnboarded;
+
   return (
     <QueryClientProvider client={queryClient}>
-      <Outlet />
+      {showBlankGuard ? <div className="min-h-screen bg-background" /> : <Outlet />}
       <Toaster
         theme="dark"
         position="bottom-center"

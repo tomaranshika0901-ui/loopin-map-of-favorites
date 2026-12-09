@@ -15,6 +15,7 @@ import { Route as ListItemRouteImport } from './routes/list-item'
 import { Route as MapRouteImport } from './routes/map'
 import { Route as MessagesRouteImport } from './routes/messages'
 import { Route as NotificationsRouteImport } from './routes/notifications'
+import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as PostRequestRouteImport } from './routes/post-request'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as BookIdRouteImport } from './routes/book.$id'
@@ -52,6 +53,11 @@ const MessagesRoute = MessagesRouteImport.update({
 const NotificationsRoute = NotificationsRouteImport.update({
   id: '/notifications',
   path: '/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OnboardingRoute = OnboardingRouteImport.update({
+  id: '/onboarding',
+  path: '/onboarding',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PostRequestRoute = PostRequestRouteImport.update({
@@ -102,6 +108,7 @@ export interface FileRoutesByFullPath {
   '/map': typeof MapRoute
   '/messages': typeof MessagesRoute
   '/notifications': typeof NotificationsRoute
+  '/onboarding': typeof OnboardingRoute
   '/post-request': typeof PostRequestRoute
   '/profile': typeof ProfileRoute
   '/book/$id': typeof BookIdRoute
@@ -118,6 +125,7 @@ export interface FileRoutesByTo {
   '/map': typeof MapRoute
   '/messages': typeof MessagesRoute
   '/notifications': typeof NotificationsRoute
+  '/onboarding': typeof OnboardingRoute
   '/post-request': typeof PostRequestRoute
   '/profile': typeof ProfileRoute
   '/book/$id': typeof BookIdRoute
@@ -135,6 +143,7 @@ export interface FileRoutesById {
   '/map': typeof MapRoute
   '/messages': typeof MessagesRoute
   '/notifications': typeof NotificationsRoute
+  '/onboarding': typeof OnboardingRoute
   '/post-request': typeof PostRequestRoute
   '/profile': typeof ProfileRoute
   '/book/$id': typeof BookIdRoute
@@ -153,6 +162,7 @@ export interface FileRouteTypes {
     | '/map'
     | '/messages'
     | '/notifications'
+    | '/onboarding'
     | '/post-request'
     | '/profile'
     | '/book/$id'
@@ -169,6 +179,7 @@ export interface FileRouteTypes {
     | '/map'
     | '/messages'
     | '/notifications'
+    | '/onboarding'
     | '/post-request'
     | '/profile'
     | '/book/$id'
@@ -185,6 +196,7 @@ export interface FileRouteTypes {
     | '/map'
     | '/messages'
     | '/notifications'
+    | '/onboarding'
     | '/post-request'
     | '/profile'
     | '/book/$id'
@@ -202,6 +214,7 @@ export interface RootRouteChildren {
   MapRoute: typeof MapRoute
   MessagesRoute: typeof MessagesRoute
   NotificationsRoute: typeof NotificationsRoute
+  OnboardingRoute: typeof OnboardingRoute
   PostRequestRoute: typeof PostRequestRoute
   ProfileRoute: typeof ProfileRoute
   BookIdRoute: typeof BookIdRoute
@@ -254,6 +267,13 @@ declare module '@tanstack/react-router' {
       path: '/notifications'
       fullPath: '/notifications'
       preLoaderRoute: typeof NotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/onboarding': {
+      id: '/onboarding'
+      path: '/onboarding'
+      fullPath: '/onboarding'
+      preLoaderRoute: typeof OnboardingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/post-request': {
@@ -322,6 +342,7 @@ const rootRouteChildren: RootRouteChildren = {
   MapRoute: MapRoute,
   MessagesRoute: MessagesRoute,
   NotificationsRoute: NotificationsRoute,
+  OnboardingRoute: OnboardingRoute,
   PostRequestRoute: PostRequestRoute,
   ProfileRoute: ProfileRoute,
   BookIdRoute: BookIdRoute,

@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
+import { UpiPromptDialog } from "@/components/AccountDialogs";
 import { AvailabilityCalendar } from "@/components/AvailabilityCalendar";
 import { BookingPrice } from "@/components/BookingPrice";
 import { Img, Shell, TopBar } from "@/components/loopin";
@@ -44,6 +45,7 @@ function Book() {
   const [end, setEnd] = useState<string | null>(null);
   const [slot, setSlot] = useState("morning");
   const [error, setError] = useState("");
+  const [upiOpen, setUpiOpen] = useState(false);
   if (!item)
     return (
       <Shell>
@@ -70,7 +72,7 @@ function Book() {
     setEnd(d);
   };
   const p = start && end ? priceBreakdown(item.price, item.deposit, start, end) : null;
-  const submit = () => {
+  const createBooking = () => {
     if (!start || !end) return;
     const time = TIME_SLOTS.find((timeSlot) => timeSlot.id === slot)!;
     const r = actions.requestBooking({
@@ -86,6 +88,14 @@ function Book() {
     }
     toast.success("Request sent! Waiting for owner approval.");
     nav({ to: "/booking/$id", params: { id: r.id! } });
+  };
+  const submit = () => {
+    if (!start || !end) return;
+    if (!s.user.upiId) {
+      setUpiOpen(true);
+      return;
+    }
+    createBooking();
   };
 
   return (
@@ -148,6 +158,12 @@ function Book() {
           {p ? `Send request · ${inr(p.total)}` : "Select start and end dates"}
         </Button>
       </div>
+      <UpiPromptDialog
+        open={upiOpen}
+        onOpenChange={setUpiOpen}
+        initialUpi={s.user.upiId ?? ""}
+        onSaved={() => createBooking()}
+      />
     </Shell>
   );
 }
