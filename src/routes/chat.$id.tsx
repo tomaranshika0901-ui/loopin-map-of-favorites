@@ -37,7 +37,9 @@ function Chat() {
   const b = s.bookings.find((x) => x.id === id);
   const item = b && s.items.find((i) => i.id === b.itemId);
   const msgs = s.threads[id] ?? [];
-  useEffect(() => end.current?.scrollIntoView({ behavior: "smooth" }), [msgs.length]);
+  useEffect(() => {
+    end.current?.scrollIntoView({ behavior: "smooth" });
+  }, [msgs.length]);
   if (!b || !item)
     return (
       <Shell>
@@ -46,9 +48,9 @@ function Chat() {
     );
   const otherId = item.ownerId === "me" ? b.borrowerId : item.ownerId;
   const other = userOf(otherId);
-  const send = () => {
-    if (!text.trim()) return;
-    actions.send(id, text.trim());
+  const send = (value = text) => {
+    if (!value.trim()) return;
+    actions.send(id, value.trim());
     setText("");
     setTimeout(
       () => actions.send(id, REPLIES[Math.floor(Math.random() * REPLIES.length)] ?? "👍", otherId),
@@ -61,7 +63,8 @@ function Chat() {
       <Link
         to="/booking/$id"
         params={{ id }}
-        className="mx-4 flex items-center gap-3 rounded-2xl border glass p-3"
+        aria-label={`Pinned item: ${item.title}`}
+        className="glass sticky top-[4.25rem] z-10 mx-4 flex items-center gap-3 rounded-2xl border p-3"
       >
         <Img src={item.image} alt="" className="size-12 rounded-xl" />
         <div className="flex-1">
@@ -83,12 +86,19 @@ function Chat() {
             key={m.id}
             className={cn(
               "max-w-[80%] rounded-2xl px-3.5 py-2.5 text-sm",
-              m.from === "me" ? "ml-auto bg-secondary" : "border glass",
+              m.from === "me"
+                ? "ml-auto bg-message-own text-message-own-foreground"
+                : "border bg-raised",
             )}
           >
             {m.text}
             {ready && (
-              <p className="mt-1 text-right text-xs text-muted-foreground">
+              <p
+                className={cn(
+                  "mt-1 text-right text-xs",
+                  m.from === "me" ? "text-message-own-foreground" : "text-muted-foreground",
+                )}
+              >
                 {new Date(m.at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })}
               </p>
             )}
@@ -96,21 +106,35 @@ function Chat() {
         ))}
         <div ref={end} />
       </div>
-      <div className="sticky bottom-0 flex gap-2 border-t bg-card p-3">
-        <input
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && send()}
-          placeholder="Type a message…"
-          className="flex-1 rounded-full border bg-card px-4 text-sm outline-none focus:border-primary"
-        />
-        <button
-          onClick={send}
-          className="grid size-11 place-items-center rounded-full bg-linear-to-br from-primary to-primary-dark text-primary-foreground shadow-float"
-          aria-label="Send"
-        >
-          <Send className="size-4" />
-        </button>
+      <div className="sticky bottom-0 space-y-2 border-t bg-card p-3">
+        <div className="no-scrollbar flex gap-2 overflow-x-auto" aria-label="Quick replies">
+          {["Is it available?", "Can we meet at…?", "On my way"].map((reply) => (
+            <button
+              key={reply}
+              type="button"
+              onClick={() => (reply.endsWith("…?") ? setText("Can we meet at ") : send(reply))}
+              className="min-h-11 shrink-0 rounded-full border px-4 text-sm font-medium"
+            >
+              {reply}
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-2">
+          <input
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && send()}
+            placeholder="Type a message…"
+            className="flex-1 rounded-full border bg-card px-4 text-sm outline-none focus:border-primary"
+          />
+          <button
+            onClick={() => send()}
+            className="grid size-11 place-items-center rounded-full bg-linear-to-br from-primary to-primary-dark text-primary-foreground shadow-float"
+            aria-label="Send"
+          >
+            <Send className="size-4" />
+          </button>
+        </div>
       </div>
     </Shell>
   );

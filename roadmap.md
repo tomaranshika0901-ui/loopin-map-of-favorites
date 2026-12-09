@@ -1,10 +1,10 @@
 # Requested UI refinements
 
-- [ ] Add demo pickup inspections, uploaded condition photos, and pickup confirmation.
-- [ ] Add both-party return confirmation, deposit refund, and mutual ratings.
-- [ ] Add problem reporting with evidence and a deposit hold.
-- [ ] Add pinned-item messages, orange own bubbles, quick replies, and prototype step navigation.
-- [ ] Test booking transitions and verify the full demo journey on mobile and desktop.
+- [x] Add demo pickup inspections, uploaded condition photos, and pickup confirmation.
+- [x] Add both-party return confirmation, deposit refund, and mutual ratings.
+- [x] Add problem reporting with evidence and a deposit hold.
+- [x] Add pinned-item messages, orange own bubbles, quick replies, and prototype step navigation.
+- [x] Test booking transitions and verify the full demo journey on mobile and desktop.
 
 - [x] Fix the Profile syntax error blocking builds and publishing.
 

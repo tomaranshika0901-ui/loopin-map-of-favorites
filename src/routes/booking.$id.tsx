@@ -16,7 +16,12 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { BookingPrice } from "@/components/BookingPrice";
 import { DemoBookingJourney } from "@/components/DemoBookingJourney";
-import { depositOnHold, emptyJourney, type JourneyPanel, type JourneyRole } from "@/lib/booking-journey";
+import {
+  depositOnHold,
+  emptyJourney,
+  type JourneyPanel,
+  type JourneyRole,
+} from "@/lib/booking-journey";
 import { Img, Shell, StatusBadge, TopBar, inputCls } from "@/components/loopin";
 import {
   AlertDialog,
@@ -91,29 +96,77 @@ function BookingPage() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56 rounded-2xl p-2">
                 <DropdownMenuLabel>Prototype controls</DropdownMenuLabel>
-                {demo && <>
-                  {([ ["pickup", "Pickup"], ["return", "Return"], ["refund", "Deposit back"], ["rating", "Rate each other"], ["problem", "Report a problem"] ] as const).map(([panel, label]) => <DropdownMenuItem key={panel} className="min-h-11 rounded-xl" onSelect={() => {
-                    const result = actions.jumpDemo(b.id, panel);
-                    if (result.error) toast.error(result.error); else { setDemoPanel(panel); setDemoRole("borrower"); }
-                  }}>{label}</DropdownMenuItem>)}
-                  <DropdownMenuItem asChild className="min-h-11 rounded-xl"><Link to="/chat/$id" params={{ id: b.id }}>Message conversation</Link></DropdownMenuItem>
-                  <DropdownMenuItem className="min-h-11 rounded-xl" onSelect={() => setDemoRole(demoRole === "borrower" ? "owner" : "borrower")}>{demoRole === "borrower" ? "Act as owner (Rohan)" : "Act as borrower"}</DropdownMenuItem>
-                  {depositOnHold(b.journey ?? emptyJourney()) && <DropdownMenuItem className="min-h-11 rounded-xl" onSelect={() => { actions.journeyEvent(b.id, { type: "resolve" }); setDemoPanel(null); toast.success("Problem resolved (demo)"); }}>Resolve problem (demo)</DropdownMenuItem>}
-                </>}
-                {b.status === "pending" && <>
-                <DropdownMenuItem
-                  className="min-h-11 rounded-xl"
-                  onSelect={() => run(actions.decide(b.id, true), `${other.name} accepted (demo)`)}
-                >
-                  Owner accepts
-                </DropdownMenuItem>
-                <DropdownMenuItem
-                  className="min-h-11 rounded-xl"
-                  onSelect={() => run(actions.decide(b.id, false), `${other.name} declined (demo)`)}
-                >
-                  Owner declines
-                </DropdownMenuItem>
-                </>}
+                {demo && (
+                  <>
+                    {(
+                      [
+                        ["pickup", "Pickup"],
+                        ["return", "Return"],
+                        ["refund", "Deposit back"],
+                        ["rating", "Rate each other"],
+                        ["problem", "Report a problem"],
+                      ] as const
+                    ).map(([panel, label]) => (
+                      <DropdownMenuItem
+                        key={panel}
+                        className="min-h-11 rounded-xl"
+                        onSelect={() => {
+                          const result = actions.jumpDemo(b.id, panel);
+                          if (result.error) toast.error(result.error);
+                          else {
+                            setDemoPanel(panel);
+                            setDemoRole("borrower");
+                          }
+                        }}
+                      >
+                        {label}
+                      </DropdownMenuItem>
+                    ))}
+                    <DropdownMenuItem asChild className="min-h-11 rounded-xl">
+                      <Link to="/chat/$id" params={{ id: b.id }}>
+                        Message conversation
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      className="min-h-11 rounded-xl"
+                      onSelect={() => setDemoRole(demoRole === "borrower" ? "owner" : "borrower")}
+                    >
+                      {demoRole === "borrower" ? "Act as owner (Rohan)" : "Act as borrower"}
+                    </DropdownMenuItem>
+                    {depositOnHold(b.journey ?? emptyJourney()) && (
+                      <DropdownMenuItem
+                        className="min-h-11 rounded-xl"
+                        onSelect={() => {
+                          actions.journeyEvent(b.id, { type: "resolve" });
+                          setDemoPanel(null);
+                          toast.success("Problem resolved (demo)");
+                        }}
+                      >
+                        Resolve problem (demo)
+                      </DropdownMenuItem>
+                    )}
+                  </>
+                )}
+                {b.status === "pending" && (
+                  <>
+                    <DropdownMenuItem
+                      className="min-h-11 rounded-xl"
+                      onSelect={() =>
+                        run(actions.decide(b.id, true), `${other.name} accepted (demo)`)
+                      }
+                    >
+                      Owner accepts
+                    </DropdownMenuItem>
+                    <DropdownMenuItem
+                      className="min-h-11 rounded-xl"
+                      onSelect={() =>
+                        run(actions.decide(b.id, false), `${other.name} declined (demo)`)
+                      }
+                    >
+                      Owner declines
+                    </DropdownMenuItem>
+                  </>
+                )}
               </DropdownMenuContent>
             </DropdownMenu>
           ) : undefined
@@ -276,7 +329,16 @@ function BookingPage() {
         {/* IN USE */}
         {b.status === "in_use" && <Active b={b} asOwner={asOwner} hideReturn={demo} />}
 
-        {demo && ["confirmed", "in_use", "returned", "completed"].includes(b.status) && <DemoBookingJourney key={`${b.id}-${demoPanel ?? "auto"}`} booking={b} item={item} panel={demoPanel} role={demoRole} onPanel={setDemoPanel} />}
+        {demo && ["confirmed", "in_use", "returned", "completed"].includes(b.status) && (
+          <DemoBookingJourney
+            key={`${b.id}-${demoPanel ?? "auto"}`}
+            booking={b}
+            item={item}
+            panel={demoPanel}
+            role={demoRole}
+            onPanel={setDemoPanel}
+          />
+        )}
 
         {/* RETURNED -> review */}
         {b.status === "returned" && !demo && <Review bid={b.id} name={other.name} />}
@@ -312,9 +374,14 @@ function BookingPage() {
             Cancel booking (free until 24 h before pickup)
           </button>
         )}
-        <Button variant="ghost"
+        <Button
+          variant="ghost"
           className="w-full text-muted-foreground"
-          onClick={() => demo ? setDemoPanel("problem") : toast("Report submitted. Our safety team will reach out within 24 h.")}
+          onClick={() =>
+            demo
+              ? setDemoPanel("problem")
+              : toast("Report submitted. Our safety team will reach out within 24 h.")
+          }
         >
           <Flag className="size-3.5" />
           Report a problem
@@ -520,33 +587,35 @@ function Active({
           Last extension request: {b.extension.status}.
         </p>
       )}
-      {!hideReturn && <div className="space-y-2 rounded-2xl border glass p-4">
-        <p className="font-semibold">Return checklist</p>
-        {items.map((c) => (
-          <label key={c} className="flex min-h-11 items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="size-4 accent-primary"
-              checked={done.includes(c)}
-              onChange={() =>
-                setDone((d) => (d.includes(c) ? d.filter((x) => x !== c) : [...d, c]))
-              }
-            />
-            {c}
-          </label>
-        ))}
-        <Button
-          size="lg"
-          className="w-full"
-          disabled={done.length < items.length}
-          onClick={() => {
-            actions.markReturned(b.id);
-            toast.success("Return confirmed");
-          }}
-        >
-          Mark as Returned
-        </Button>
-      </div>}
+      {!hideReturn && (
+        <div className="space-y-2 rounded-2xl border glass p-4">
+          <p className="font-semibold">Return checklist</p>
+          {items.map((c) => (
+            <label key={c} className="flex min-h-11 items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="size-4 accent-primary"
+                checked={done.includes(c)}
+                onChange={() =>
+                  setDone((d) => (d.includes(c) ? d.filter((x) => x !== c) : [...d, c]))
+                }
+              />
+              {c}
+            </label>
+          ))}
+          <Button
+            size="lg"
+            className="w-full"
+            disabled={done.length < items.length}
+            onClick={() => {
+              actions.markReturned(b.id);
+              toast.success("Return confirmed");
+            }}
+          >
+            Mark as Returned
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
