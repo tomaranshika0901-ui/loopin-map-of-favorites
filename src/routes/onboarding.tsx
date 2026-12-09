@@ -232,7 +232,7 @@ function PhoneSignupStep() {
         <div className="flex flex-col items-center gap-3 pt-2 text-center">
           <Logo size="large" />
           <p className="text-sm font-medium tracking-wide text-muted-foreground">
-            Keep it in the loop
+            Borrow it, don't buy it.
           </p>
         </div>
 
